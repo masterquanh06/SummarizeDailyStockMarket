@@ -1,0 +1,19 @@
+{
+  "brand_name": "AKIRA PARTNERS",
+  "report_title": "TỔNG HỢP GIAO DỊCH NGÀY",
+  "phone_zalo": "0971077169",
+  "zalo_group_url": "https://zalo.me/g/kznoeawiddwbxuoyi0yq",
+  "disclaimer": "Số liệu tổng hợp phục vụ tham khảo, không phải khuyến nghị mua/bán. Nhà đầu tư tự chịu trách nhiệm với quyết định giao dịch.",
+  "theme": {
+    "bg_primary": "#0F1C2E",
+    "bg_surface": "#15253C",
+    "bg_surface_alt": "#1A2E49",
+    "border": "#264063",
+    "accent_gold": "#E6C67A",
+    "text_primary": "#F4F7FB",
+    "text_muted": "#9FB3CC",
+    "positive": "#4ADE80",
+    "negative": "#F87171",
+    "neutral": "#FBBF24"
+  }
+}

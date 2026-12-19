@@ -1,0 +1,19 @@
+[project]
+name = "akira-partners-eod"
+version = "0.1.0"
+description = "HOSE End-of-Day market report generator for AKIRA PARTNERS"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27.0",
+    "jinja2>=3.1.4",
+    "playwright>=1.48.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
