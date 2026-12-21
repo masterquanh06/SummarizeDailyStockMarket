@@ -3,6 +3,7 @@
   "report_title": "TỔNG HỢP GIAO DỊCH NGÀY",
   "phone_zalo": "0971077169",
   "zalo_group_url": "https://zalo.me/g/kznoeawiddwbxuoyi0yq",
+  "facebook_url": "https://www.facebook.com/AkiraPartners/",
   "disclaimer": "Số liệu tổng hợp phục vụ tham khảo, không phải khuyến nghị mua/bán. Nhà đầu tư tự chịu trách nhiệm với quyết định giao dịch.",
   "theme": {
     "bg_primary": "#0F1C2E",
@@ -15,5 +16,26 @@
     "positive": "#4ADE80",
     "negative": "#F87171",
     "neutral": "#FBBF24"
+  },
+  "report_theme": {
+    "bg_primary": "#FAF8F5",
+    "bg_card": "#FFFFFF",
+    "bg_tint": "#F4F0EA",
+    "border": "#DDD7CE",
+    "accent_navy": "#102A43",
+    "accent_navy_tint": "#EDF2F7",
+    "accent_navy_border": "#C5D2DF",
+    "text_primary": "#151515",
+    "text_muted": "#5C636E",
+    "text_disclaimer": "#6B7280",
+    "positive": "#137333",
+    "positive_bg": "#EAF5EE",
+    "positive_border": "#B8DEC6",
+    "negative": "#B91C1C",
+    "negative_bg": "#FDECEC",
+    "negative_border": "#F3C1C1",
+    "neutral": "#9A6700",
+    "neutral_bg": "#FEF7E6",
+    "neutral_border": "#EBD39B"
   }
 }
