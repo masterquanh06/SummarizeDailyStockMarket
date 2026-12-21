@@ -27,6 +27,7 @@ BRAND_PATH = PROJECT_ROOT / "config" / "brand.json"
 CACHE_DIR = PROJECT_ROOT / "data" / "cache"
 TEMPLATES_DIR = PROJECT_ROOT / "templates"
 STATE_PATH = PROJECT_ROOT / "state" / "last_morning_sent.json"
+CUSTOM_NEWS_PATH = PROJECT_ROOT / "data" / "custom_news.json"
 DOCS_DIR = PROJECT_ROOT / "docs"
 OUTPUT_DIR = PROJECT_ROOT / "output"
 
@@ -35,7 +36,15 @@ DEFAULT_BACKOFF = (2.0, 5.0, 10.0)
 MIN_TOTAL_ITEMS = 5
 MAX_INTL_ITEMS = 5
 MAX_MACRO_ITEMS = 5
-MAX_CORP_ITEMS = 14
+MAX_CORP_ITEMS = 10
+
+VNDIRECT_LISTED_STOCKS_URL = "https://api-finfo.vndirect.com.vn/v4/stocks"
+KNOWN_DELISTED_TICKERS = frozenset(
+    {
+        "FLC", "ROS", "HAI", "AMD", "GAB", "KLF", "IBC", "BII", "HVG", "SGO",
+        "KSA", "KSH", "KSS", "PTK", "MTM", "KTB", "BGM", "RDP", "DAG", "SJC",
+    }
+)
 
 HTTP_HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
@@ -83,12 +92,26 @@ CONTEXT_ONLY_TICKERS = frozenset(
         "VND", "CEO", "CFO", "CTO", "COO", "BIG", "TOP", "NET", "NEW", "ONE",
         "PRO", "MAX", "HOT", "VIP", "SUN", "SEA", "AIR", "APP", "WEB", "HUB",
         "LAB", "LOG", "MED", "PAY", "TAX", "LAW", "WAR", "VTV", "VOV", "OIL",
-        "SJC", "FPT" if False else "DOC", "COM", "GOV", "ORG", "EDU", "BIZ",
+        "SJC", "DOC", "COM", "GOV", "ORG", "EDU", "BIZ",
         "THE", "AND", "FOR", "ALL", "NOW", "YES", "TWO", "SIX", "TEN", "DAY",
         "BOX", "CAR", "CAT", "DOG", "MAN", "MEN", "RUN", "SET", "FIT", "FUN",
         "HIT", "KEY", "LOW", "MID", "OLD", "OUT", "OWN", "RAW", "RED", "WIN",
-        "VNA", "VNE", "TTX", "AFP", "BBC", "CNN", "UBS", "DBS", "ANZ", "JPM",
+        "VNA", "VNE", "TTX", "AFP", "BBC", "CNN", "UBS", "DBS", "ANZ", "JPM", "POS", "ART",
     }
+)
+
+STRICT_NON_STOCK_PREFIX_RE = re.compile(
+    r"(?:^|[\s,;:\-\(\"'«“])(?:hiệp định|nghị định|thông tư|quyết định|dự án|luật|chỉ thị|đề án|chương trình)\s*$",
+    re.IGNORECASE,
+)
+CORP_GROUP_PREFIX_RE = re.compile(
+    r"(?:^|[\s,;:\-\(\"'«“])tập đoàn\s*$",
+    re.IGNORECASE,
+)
+STOCK_CONTEXT_KEYWORDS = (
+    "cổ phiếu", "cổ đông", "cổ tức", "chào bán", "phát hành", "lợi nhuận",
+    "doanh thu", "báo lãi", "báo lỗ", "lãi ròng", "lỗ ròng", "tăng vốn",
+    "niêm yết", "hđqt", "đhđcđ", "giao dịch nội bộ", "thâu tóm", "sở hữu",
 )
 
 NOISE_PATTERNS = (
@@ -98,8 +121,50 @@ NOISE_PATTERNS = (
     "là gì?", "cách tính", "hướng dẫn mở tài khoản", "tử vi", "phong thủy",
     "khám phá", "ẩm thực", "du lịch bụi", "tai nạn giao thông", "trúng số",
     "nhận được bao nhiêu tiền lãi", "gửi dưới ", "giá vàng nhẫn trơn", "tên lửa",
-    "căn cứ xác định thuế gtgt",
+    "căn cứ xác định thuế gtgt", "giá vàng hôm nay", "phòng chờ sân bay",
+    "vinh danh", "thương hiệu sáng tạo", "thương hiệu mạnh", "thương hiệu quốc gia",
+    "giải thưởng uy tín", "đổi mới nhận diện thương hiệu", "tin dùng việt nam",
+    "giá vàng miếng, vàng nhẫn", "giá vàng 9999", "bao nhiêu 1 chỉ", "có nên mua vào?",
+    "giải pháp tối ưu phí", "ưu đãi phí", "gói vay ưu đãi", "mở thẻ tín dụng",
+    "hoàn tiền lên đến", "chương trình khuyến mãi", "bịa tin",
 )
+
+FOREIGN_CONTEXT_KEYWORDS = (
+    "thế giới", "toàn cầu", "châu âu", "châu á", "eurozone", "khu vực đồng euro",
+    "chứng khoán mỹ", "kinh tế mỹ", "nước mỹ", "lạm phát mỹ", "lãi suất mỹ",
+    "trái phiếu mỹ", "chính phủ mỹ", "tổng thống mỹ", "thuế quan mỹ",
+    "chính phủ đức", "trái phiếu đức", "kinh tế đức", "nước đức",
+    "nhật bản", "trung quốc", "hàn quốc", "đài loan", "ấn độ", "nước nga", "kinh tế nga",
+    "ukraine", "trung đông", "fed", "fomc", "ecb", "boj", "pboc", "imf", "world bank",
+    "opec", "phố wall", "wall street", "dow jones", "s&p 500", "nasdaq", "nikkei",
+    "hang seng", "kospi", "trump", "powell", "hormuz", "biển đỏ", "dxy", "usd index",
+    "brent", "wti", "dầu thô", "vàng thế giới",
+)
+
+# Guard ambiguous Vietnamese phrases ending in "mỹ"/"đức" against cosmetics, local places, and personal names.
+FOREIGN_CONTEXT_PATTERNS = (
+    re.compile(r"(?<!\w)(?:tại mỹ|thị trường mỹ)(?!\w)(?!\s+(?:phẩm|thuật|đình|tho|phước|đức|xuyên|hào|lộc|linh|nhân|nghệ)(?!\w))"),
+    re.compile(r"(?<!\w)tại đức(?!\w)(?!\s+(?:hòa|hoà|giang|long|trọng|phổ|cơ|linh|thọ|huệ|hạnh)(?!\w))"),
+    re.compile(r"(?:^|[:\-–—,]\s*)đức\s+(?:phát hành|tăng|giảm|công bố|dự báo|đẩy mạnh|hạ|nâng)(?!\w)"),
+)
+
+DOMESTIC_VN_KEYWORDS = (
+    "việt nam", "doanh nghiệp việt", "kinh tế việt", "thị trường việt", "nhà đầu tư việt",
+    "trong nước", "nội địa", "nhnn", "ngân hàng nhà nước", "sjc",
+    "vn-index", "vnindex", "hose", "hnx", "upcom", "tp.hcm", "tp hcm", "tp. hcm", "hà nội",
+    "đà nẵng", "hải phòng", "bình dương", "đồng nai", "bộ tài chính", "bộ công thương",
+    "thủ tướng", "quốc hội", "cục hải quan", "ubcknn", "ủy ban chứng khoán", "vamc",
+    "nâng hạng", "khối ngoại", "tự doanh", "liên ngân hàng",
+)
+
+CORP_MATERIAL_KEYWORDS = (
+    "cổ tức", "lợi nhuận", "báo lãi", "báo lỗ", "lãi lớn", "lãi ròng", "lỗ ròng",
+    "doanh thu", "kế hoạch", "chào bán", "phát hành", "tăng vốn", "ipo", "m&a",
+    "thâu tóm", "sáp nhập", "thoái vốn", "tăng sở hữu", "cổ đông lớn", "trúng thầu",
+    "khởi công", "giảm sàn", "tăng trần", "khởi tố", "phá sản", "hủy niêm yết",
+    "xử phạt", "đặt cọc", "đầu tư", "hợp đồng", "chuyển đổi số", "huy động",
+)
+CORP_ROUTINE_HR_KEYWORDS = ("bổ nhiệm", "miễn nhiệm", "từ nhiệm", "thay đổi nhân sự")
 
 INTL_KEYWORDS = (
     "fed", "fomc", "ecb", "boj", "pboc", "dow jones", "s&p 500", "nasdaq", "phố wall",
@@ -165,7 +230,47 @@ def parse_published_at(raw: str | None) -> datetime | None:
         return None
 
 
-def load_valid_tickers(cache_dir: Path = CACHE_DIR) -> set[str]:
+def fetch_listed_tickers(
+    client: httpx.Client,
+    *,
+    timeout: float = 6.0,
+    min_count: int = 300,
+) -> set[str] | None:
+    """Fetch currently listed VN stock codes into RAM only (never writes to disk)."""
+    try:
+        resp = client.get(
+            VNDIRECT_LISTED_STOCKS_URL,
+            params={"q": "type:STOCK~status:listed", "size": 3000},
+            headers={"Accept": "application/json"},
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        rows = payload.get("data") if isinstance(payload, dict) else None
+        if not isinstance(rows, list):
+            return None
+        tickers: set[str] = set()
+        for row in rows:
+            c = str((row or {}).get("code") or "").strip().upper()
+            if len(c) == 3 and c.isalpha():
+                tickers.add(c)
+        if len(tickers) >= min_count:
+            return tickers - KNOWN_DELISTED_TICKERS
+    except (httpx.HTTPError, ValueError, TypeError) as exc:
+        print(f"[warn] Live listed tickers fetch failed (using offline fallback): {exc}", file=sys.stderr)
+    return None
+
+
+def load_valid_tickers(
+    cache_dir: Path = CACHE_DIR,
+    *,
+    client: httpx.Client | None = None,
+) -> set[str]:
+    if client is not None:
+        live = fetch_listed_tickers(client)
+        if live:
+            return live
+
     tickers: set[str] = set()
     icb_file = cache_dir / "icb_mapping.json"
     if icb_file.exists():
@@ -183,7 +288,18 @@ def load_valid_tickers(cache_dir: Path = CACHE_DIR) -> set[str]:
                     c = str(row.get("code") or "").strip().upper()
                     if len(c) == 3 and c.isalpha():
                         tickers.add(c)
-    return tickers
+    return tickers - KNOWN_DELISTED_TICKERS
+
+
+def _is_non_stock_mention(title: str, start: int, end: int) -> bool:
+    # Strip trailing quotes (not '(') so 'Hiệp định "ART"' is blocked while 'Tập đoàn (CEO)' remains explicit syntax.
+    before = title[:start].rstrip(" \t\"'«“‘")
+    if STRICT_NON_STOCK_PREFIX_RE.search(before):
+        return True
+    if CORP_GROUP_PREFIX_RE.search(before):
+        low = title.lower()
+        return not any(kw in low for kw in STOCK_CONTEXT_KEYWORDS)
+    return False
 
 
 def extract_ticker(
@@ -199,21 +315,48 @@ def extract_ticker(
         and str(sym).strip().upper() in valid_tickers
         and str(sym).strip().upper() not in HARD_NON_TICKERS
     ]
+    low = title.lower()
 
-    # 1. Explicit prefix: "MBB: ..." or "SMC - ..."
-    m = re.match(r"^([A-Z]{3})\s*[:–—-]\s+", title)
+    # 1. Explicit prefix: "MBB: ...", "MBB:...", or "SMC - ..."
+    m = re.match(r"^([A-Z]{3})\s*(?::\s*|[–—-]\s+)", title)
     if m:
         c = m.group(1)
         if c in valid_tickers and c not in HARD_NON_TICKERS:
-            return c
+            if c not in CONTEXT_ONLY_TICKERS or c in clean_tags or any(kw in low for kw in STOCK_CONTEXT_KEYWORDS):
+                return c
 
-    # 2. Publisher tags that explicitly appear in the title (earliest mention wins).
+    # 2. Publisher tags that explicitly appear in the title (earliest non-blocked mention wins).
+    rejected_tags: set[str] = set()
     if clean_tags:
         in_title: list[tuple[int, str]] = []
         for c in clean_tags:
-            hit = re.search(rf"(?<![A-Za-z0-9À-ỹ.]){re.escape(c)}(?![A-Za-z0-9À-ỹ])", title)
-            if hit:
-                in_title.append((hit.start(), c))
+            matches = list(re.finditer(rf"(?<![A-Za-z0-9À-ỹ.\-]){re.escape(c)}(?![A-Za-z0-9À-ỹ\-])", title))
+            if not matches:
+                # Reject case-insensitive or hyphenated/dotted non-stock mentions (e.g. "Hiệp định ART-2026", "VNPAY-POS", "TP.HCM")
+                loose_matches = list(re.finditer(rf"(?<![A-Za-z0-9À-ỹ]){re.escape(c)}(?![A-Za-z0-9À-ỹ])", title, flags=re.IGNORECASE))
+                if loose_matches and all(
+                    _is_non_stock_mention(title, hit.start(), hit.end())
+                    or (c == "HCM" and re.search(r"TP\.?\s*$", title[: hit.start()].rstrip(), flags=re.IGNORECASE))
+                    or (hit.start() > 0 and title[hit.start() - 1] == "-")
+                    or (hit.end() < len(title) and title[hit.end()] == "-")
+                    for hit in loose_matches
+                ):
+                    rejected_tags.add(c)
+                continue
+            valid_hits = []
+            for hit in matches:
+                before = title[: hit.start()].rstrip()
+                if before and before[-1].isdigit():
+                    continue
+                if c == "HCM" and re.search(r"TP\.?\s*$", before, flags=re.IGNORECASE):
+                    continue
+                if _is_non_stock_mention(title, hit.start(), hit.end()):
+                    continue
+                valid_hits.append(hit.start())
+            if valid_hits:
+                in_title.append((valid_hits[0], c))
+            else:
+                rejected_tags.add(c)
         if in_title:
             in_title.sort(key=lambda pair: pair[0])
             return in_title[0][1]
@@ -231,22 +374,29 @@ def extract_ticker(
         if c.isupper() and c in valid_tickers and c not in HARD_NON_TICKERS:
             return c
 
-    # 5. Bare 3-letter uppercase ticker in title (rejects dotted city names like TP.HCM and acronyms).
-    for match in re.finditer(r"(?<![A-Za-z0-9À-ỹ.])([A-Z]{3})(?![A-Za-z0-9À-ỹ])", title):
+    # 5. Bare 3-letter uppercase ticker in title (rejects dotted city names, hyphenated compounds, acronyms, and non-stock phrases).
+    for match in re.finditer(r"(?<![A-Za-z0-9À-ỹ.\-])([A-Z]{3})(?![A-Za-z0-9À-ỹ\-])", title):
         c = match.group(1)
         if c in HARD_NON_TICKERS or c in CONTEXT_ONLY_TICKERS or c not in valid_tickers:
             continue
         before = title[: match.start()].rstrip()
         if before and before[-1].isdigit():
             continue
-        if c == "HCM" and re.search(r"TP\s*$", before, flags=re.IGNORECASE):
+        if c == "HCM" and re.search(r"TP\.?\s*$", before, flags=re.IGNORECASE):
+            continue
+        if _is_non_stock_mention(title, match.start(), match.end()):
             continue
         return c
 
-    # 6. Single-ticker publisher tag fallback when title doesn't repeat the code (skip multi-news digests).
-    low = title.lower()
-    if len(clean_tags) == 1 and "24/7" not in low and "tp.hcm" not in low:
-        return clean_tags[0]
+    # 6. Single-ticker publisher tag fallback when title doesn't repeat the code (skip multi-news digests & rejected tags).
+    remaining_tags = [c for c in clean_tags if c not in rejected_tags]
+    if (
+        len(clean_tags) == 1
+        and len(remaining_tags) == 1
+        and "24/7" not in low
+        and not (remaining_tags[0] == "HCM" and re.search(r"\btp\.?\s*hcm\b", low))
+    ):
+        return remaining_tags[0]
 
     return None
 
@@ -419,13 +569,41 @@ def deduplicate_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _keyword_score(title: str, keywords: tuple[str, ...]) -> int:
-    low = f" {title.lower()} "
-    return sum(1 for kw in keywords if kw in low)
+    low = title.lower()
+    return sum(1 for kw in keywords if re.search(rf"(?<!\w){re.escape(kw)}(?!\w)", low))
+
+
+def _has_foreign_context(title: str) -> bool:
+    if _keyword_score(title, FOREIGN_CONTEXT_KEYWORDS) > 0:
+        return True
+    low = title.lower()
+    return any(pat.search(low) for pat in FOREIGN_CONTEXT_PATTERNS)
+
+
+def _topic_key(title: str) -> str | None:
+    low = title.lower()
+    if any(k in low for k in ("giá vàng", "vàng thế giới", "vàng sjc", "vàng miếng", "vàng nhẫn", "vàng giao ngay", "thị trường vàng", "kim loại quý")):
+        return "gold"
+    if any(k in low for k in ("giá dầu", "dầu thô", "dầu brent", "dầu wti", "giá xăng dầu", "giá xăng")):
+        return "oil"
+    if any(k in low for k in ("tỷ giá trung tâm", "tỷ giá usd", "tỷ giá hối đoái")):
+        return "fx"
+    return None
+
+
+def _corp_event_rank(title: str) -> int:
+    low = title.lower()
+    if any(kw in low for kw in CORP_MATERIAL_KEYWORDS):
+        return 2
+    if any(kw in low for kw in CORP_ROUTINE_HR_KEYWORDS):
+        return 0
+    return 1
 
 
 def _display_corp_body(ticker: str, title: str) -> str:
-    # Keep 100% verbatim wording; strip only a duplicate leading "TICKER: " prefix because ticker is bolded at start.
-    return re.sub(rf"^{re.escape(ticker)}\s*[:–—-]\s+", "", title)
+    # Keep 100% verbatim wording; strip only a duplicate leading "TICKER:" / "TICKER - " prefix because ticker is bolded at left.
+    stripped = re.sub(rf"^{re.escape(ticker)}\s*(?::\s*|[–—-]\s+)", "", title)
+    return stripped or title
 
 
 def build_morning_brief(
@@ -440,9 +618,9 @@ def build_morning_brief(
     ]
     deduped = deduplicate_items(enriched)
 
-    intl_candidates: list[tuple[tuple[int, int, float], dict[str, Any]]] = []
-    macro_candidates: list[tuple[tuple[int, int, float], dict[str, Any]]] = []
-    corp_candidates: list[tuple[tuple[int, int, float], dict[str, Any]]] = []
+    intl_candidates: list[tuple[tuple[int, int, int, float], dict[str, Any]]] = []
+    macro_candidates: list[tuple[tuple[int, int, int, float], dict[str, Any]]] = []
+    corp_candidates: list[tuple[tuple[int, int, int, int, float], dict[str, Any]]] = []
 
     for item in deduped:
         title = item["title"]
@@ -450,27 +628,41 @@ def build_morning_brief(
         ticker = item.get("ticker")
         intl_hits = _keyword_score(title, INTL_KEYWORDS)
         macro_hits = _keyword_score(title, MACRO_KEYWORDS)
+        has_foreign_ctx = _has_foreign_context(title)
+        has_domestic_ctx = _keyword_score(title, DOMESTIC_VN_KEYWORDS) > 0
+        is_foreign_only = has_foreign_ctx and not has_domestic_ctx
         src_rank = SOURCE_PRIORITY.get(item["source_name"], 0)
+        pin_rank = 1 if item.get("pinned") else 0
         ts = float(item.get("published_ts", 0.0))
 
-        # Corporate items must have a verified 3-letter VN stock ticker (never hijack intl or macro feeds).
-        explicit_corp_syntax = bool(re.match(r"^[A-Z]{3}\s*[:–—-]\s+", title) or re.search(r"\([A-Z]{3}\)", title))
-        if ticker and hint != "intl" and (hint == "corp" or item.get("tagged_symbols") or explicit_corp_syntax or (hint != "macro" and intl_hits == 0)):
-            corp_candidates.append(((1 if item.get("tagged_symbols") else 0, src_rank, ts), item))
+        # Corporate items must have a verified 3-letter VN stock ticker (never hijack intl feeds).
+        explicit_corp_syntax = bool(re.match(r"^[A-Z]{3}\s*(?::\s*|[–—-]\s+)", title) or re.search(r"\([A-Z]{3}\)", title))
+        if ticker and hint != "intl" and (
+            hint == "corp"
+            or item.get("tagged_symbols")
+            or explicit_corp_syntax
+            or (hint != "macro" and intl_hits == 0 and not is_foreign_only)
+        ):
+            event_rank = _corp_event_rank(title)
+            corp_candidates.append(((pin_rank, event_rank, 1 if item.get("tagged_symbols") else 0, src_rank, ts), item))
             continue
 
-        if hint == "intl" and intl_hits >= 1:
-            intl_candidates.append(((intl_hits, src_rank, ts), item))
+        # Articles from intl feeds or pure foreign-context stories never leak into domestic macro.
+        if hint == "intl":
+            if intl_hits >= 1 or has_foreign_ctx or pin_rank or (macro_hits == 0 and item["source_name"] == "Vietstock"):
+                intl_candidates.append(((pin_rank, intl_hits + (1 if has_foreign_ctx else 0), src_rank, ts), item))
+        elif is_foreign_only:
+            intl_candidates.append(((pin_rank, intl_hits + 1, src_rank, ts), item))
         elif hint == "auto" and intl_hits >= 2 and macro_hits == 0:
-            intl_candidates.append(((intl_hits, src_rank, ts), item))
-        elif hint == "macro" and macro_hits >= 1:
-            macro_candidates.append(((macro_hits, src_rank, ts), item))
+            intl_candidates.append(((pin_rank, intl_hits, src_rank, ts), item))
+        elif hint == "macro" and (macro_hits >= 1 or pin_rank):
+            macro_candidates.append(((pin_rank, macro_hits, src_rank, ts), item))
         elif macro_hits >= 2 and intl_hits == 0:
-            macro_candidates.append(((macro_hits, src_rank, ts), item))
-        elif hint == "intl" and macro_hits == 0 and item["source_name"] == "Vietstock":
-            intl_candidates.append(((0, src_rank, ts), item))
+            macro_candidates.append(((pin_rank, macro_hits, src_rank, ts), item))
         elif hint == "macro" and item["source_name"] == "Vietstock":
-            macro_candidates.append(((0, src_rank, ts), item))
+            macro_candidates.append(((pin_rank, 0, src_rank, ts), item))
+        elif pin_rank:
+            macro_candidates.append(((pin_rank, 0, src_rank, ts), item))
 
     intl_candidates.sort(key=lambda pair: pair[0], reverse=True)
     macro_candidates.sort(key=lambda pair: pair[0], reverse=True)
@@ -480,10 +672,16 @@ def build_morning_brief(
 
     def _pick(cands: list[tuple[Any, dict[str, Any]]], limit: int) -> list[dict[str, Any]]:
         picked: list[dict[str, Any]] = []
+        used_topics: set[str] = set()
         for _, it in cands:
             if it["source_url"] in used_urls:
                 continue
+            topic = _topic_key(it["title"])
+            if topic and topic in used_topics and not it.get("pinned"):
+                continue
             used_urls.add(it["source_url"])
+            if topic:
+                used_topics.add(topic)
             picked.append(
                 {
                     "title": it["title"],
@@ -555,20 +753,7 @@ def render_morning_html(brief: dict[str, Any], brand: dict[str, Any], templates_
         lstrip_blocks=True,
     )
     template = env.get_template("morning.html")
-    intl = [{"num": i + 1, **item} for i, item in enumerate(brief["international"])]
-    offset_macro = len(intl)
-    macro = [{"num": offset_macro + i + 1, **item} for i, item in enumerate(brief["macro"])]
-    offset_corp = offset_macro + len(macro)
-    corp_all = [{"num": offset_corp + i + 1, **item} for i, item in enumerate(brief["corporate"])]
-    mid = (len(corp_all) + 1) // 2
-    return template.render(
-        brand=brand,
-        brief=brief,
-        intl_items=intl,
-        macro_items=macro,
-        corp_left=corp_all[:mid],
-        corp_right=corp_all[mid:],
-    )
+    return template.render(brand=brand, brief=brief)
 
 
 def load_last_morning_date(state_path: Path = STATE_PATH) -> str | None:
@@ -587,6 +772,39 @@ def save_last_morning_date(report_date: str, state_path: Path = STATE_PATH) -> N
     state_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
+def load_custom_news(path: Path = CUSTOM_NEWS_PATH) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return []
+    if not isinstance(rows, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        title = clean_text(row.get("title"))
+        url = clean_text(row.get("source_url"))
+        pub_dt = parse_published_at(row.get("published_at"))
+        if not title or not url or pub_dt is None:
+            continue
+        out.append(
+            {
+                "title": title,
+                "source_name": clean_text(row.get("source_name")) or "Web",
+                "source_url": url,
+                "published_at": pub_dt.isoformat(),
+                "published_ts": pub_dt.timestamp(),
+                "category_hint": str(row.get("category_hint") or "auto"),
+                "tagged_symbols": list(row.get("tagged_symbols") or []),
+                "pinned": bool(row.get("pinned", True)),
+            }
+        )
+    return out
+
+
 def cmd_morning(
     *,
     dry_run: bool = False,
@@ -596,6 +814,7 @@ def cmd_morning(
     brand_path: Path = BRAND_PATH,
     cache_dir: Path = CACHE_DIR,
     state_path: Path = STATE_PATH,
+    custom_news_path: Path = CUSTOM_NEWS_PATH,
     docs_dir: Path = DOCS_DIR,
     output_dir: Path = OUTPUT_DIR,
 ) -> int:
@@ -607,12 +826,17 @@ def cmd_morning(
         return 0
 
     brand = json.loads(brand_path.read_text(encoding="utf-8"))
-    valid_tickers = load_valid_tickers(cache_dir)
-    if not valid_tickers:
-        raise RuntimeError(f"No valid VN stock tickers found in {cache_dir}; run backfill first.")
 
     with httpx.Client(headers=HTTP_HEADERS, timeout=15.0, follow_redirects=True) as client:
+        valid_tickers = load_valid_tickers(cache_dir, client=client)
+        if not valid_tickers:
+            raise RuntimeError(f"No valid VN stock tickers found in {cache_dir}; run backfill first.")
         raw_items, feed_status = fetch_all_news(client)
+
+    custom_items = load_custom_news(custom_news_path)
+    if custom_items:
+        raw_items = custom_items + raw_items
+        feed_status.append({"source": "CustomURL", "url": str(custom_news_path), "status": "ok", "count": len(custom_items)})
 
     brief = build_morning_brief(raw_items, now_vn, valid_tickers)
     brief["feeds_status"] = feed_status

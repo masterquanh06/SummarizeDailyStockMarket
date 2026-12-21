@@ -1,0 +1,2090 @@
+{
+  "session_mode": "eod",
+  "session_label": "Chốt phiên EOD",
+  "trading_date": "2026-12-18",
+  "display_date": "18/12/2026",
+  "as_of_time_vn": "15:12",
+  "vnindex": {
+    "close": 1643.33,
+    "change": -5.3,
+    "pct_change": -0.32
+  },
+  "vn30": {
+    "close": 1735.84,
+    "change": -8.39,
+    "pct_change": -0.48
+  },
+  "hose_nm_value_bn": 9424.4,
+  "liq_vs_prev_pct": 29.9,
+  "liq_vs_avg5_pct": 22.1,
+  "liq_compare_basis": "GTGD khớp lệnh",
+  "breadth": {
+    "advances": 127,
+    "ceiling": 7,
+    "declines": 199,
+    "floor": 4,
+    "nochanges": 46
+  },
+  "bu_sd": null,
+  "foreign": {
+    "buy_val_bn": 2388.4,
+    "sell_val_bn": 2280.9,
+    "net_val_bn": 107.5,
+    "top_buy_sum_bn": 507.2,
+    "top_sell_sum_bn": 450.8,
+    "top_buy": [
+      {
+        "code": "ACB",
+        "net_bn": 92.8,
+        "pct_change": 1.54,
+        "bar_pct": 65.5
+      },
+      {
+        "code": "VHM",
+        "net_bn": 84.0,
+        "pct_change": -0.54,
+        "bar_pct": 59.3
+      },
+      {
+        "code": "HPG",
+        "net_bn": 76.2,
+        "pct_change": -0.5,
+        "bar_pct": 53.8
+      },
+      {
+        "code": "BID",
+        "net_bn": 75.1,
+        "pct_change": 1.84,
+        "bar_pct": 53.0
+      },
+      {
+        "code": "FPT",
+        "net_bn": 66.4,
+        "pct_change": -1.47,
+        "bar_pct": 46.9
+      },
+      {
+        "code": "CTG",
+        "net_bn": 42.9,
+        "pct_change": -0.34,
+        "bar_pct": 30.3
+      },
+      {
+        "code": "MSB",
+        "net_bn": 35.7,
+        "pct_change": 0.95,
+        "bar_pct": 25.2
+      },
+      {
+        "code": "VCB",
+        "net_bn": 34.1,
+        "pct_change": -0.32,
+        "bar_pct": 24.1
+      }
+    ],
+    "top_sell": [
+      {
+        "code": "VIC",
+        "net_bn": -141.6,
+        "pct_change": -0.33,
+        "bar_pct": 100.0
+      },
+      {
+        "code": "MBB",
+        "net_bn": -82.9,
+        "pct_change": -1.66,
+        "bar_pct": 58.5
+      },
+      {
+        "code": "TCB",
+        "net_bn": -72.1,
+        "pct_change": -0.98,
+        "bar_pct": 50.9
+      },
+      {
+        "code": "SHB",
+        "net_bn": -51.2,
+        "pct_change": -0.49,
+        "bar_pct": 36.2
+      },
+      {
+        "code": "DIG",
+        "net_bn": -30.5,
+        "pct_change": 0.0,
+        "bar_pct": 21.5
+      },
+      {
+        "code": "HSG",
+        "net_bn": -28.7,
+        "pct_change": -0.1,
+        "bar_pct": 20.3
+      },
+      {
+        "code": "MCH",
+        "net_bn": -27.3,
+        "pct_change": -2.24,
+        "bar_pct": 19.3
+      },
+      {
+        "code": "FRT",
+        "net_bn": -16.5,
+        "pct_change": -0.26,
+        "bar_pct": 11.7
+      }
+    ]
+  },
+  "sectors_summary": {
+    "total": 19,
+    "up": 6,
+    "down": 13,
+    "flat": 0
+  },
+  "sectors_by_pct": [
+    {
+      "sector": "Y tế",
+      "pct_change": 6.85,
+      "matched_vol_k": 18579.2,
+      "matched_val_bn": 179.9,
+      "vol_vs_5d": 72.69,
+      "fg_net_vol_k": -17.0,
+      "fg_net_val_bn": -0.4,
+      "advances": 5,
+      "declines": 3,
+      "notable": [
+        {
+          "code": "DCL",
+          "pct_change": 6.92,
+          "nm_value_bn": 178.1,
+          "is_ceiling": true
+        },
+        {
+          "code": "DHG",
+          "pct_change": 0.23,
+          "nm_value_bn": 0.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "TNH",
+          "pct_change": 0.47,
+          "nm_value_bn": 0.4,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [],
+      "fg_top_sell": [
+        {
+          "code": "IMP",
+          "net_val_bn": -0.4
+        }
+      ]
+    },
+    {
+      "sector": "Dầu khí",
+      "pct_change": 4.5,
+      "matched_vol_k": 30817.6,
+      "matched_val_bn": 651.4,
+      "vol_vs_5d": 2.69,
+      "fg_net_vol_k": 1755.7,
+      "fg_net_val_bn": 35.4,
+      "advances": 4,
+      "declines": 0,
+      "notable": [
+        {
+          "code": "BSR",
+          "pct_change": 5.52,
+          "nm_value_bn": 442.3,
+          "is_ceiling": false
+        },
+        {
+          "code": "PVD",
+          "pct_change": 3.83,
+          "nm_value_bn": 113.8,
+          "is_ceiling": false
+        },
+        {
+          "code": "PLX",
+          "pct_change": 0.51,
+          "nm_value_bn": 94.5,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "BSR",
+          "net_val_bn": 25.2
+        },
+        {
+          "code": "PVD",
+          "net_val_bn": 8.7
+        },
+        {
+          "code": "PLX",
+          "net_val_bn": 1.4
+        }
+      ],
+      "fg_top_sell": []
+    },
+    {
+      "sector": "Phương tiện truyền thông",
+      "pct_change": 0.93,
+      "matched_vol_k": 283.6,
+      "matched_val_bn": 1.8,
+      "vol_vs_5d": 0.87,
+      "fg_net_vol_k": -15.8,
+      "fg_net_val_bn": -0.1,
+      "advances": 2,
+      "declines": 1,
+      "notable": [
+        {
+          "code": "YEG",
+          "pct_change": 0.93,
+          "nm_value_bn": 1.8,
+          "is_ceiling": false
+        },
+        {
+          "code": "SVT",
+          "pct_change": 0.58,
+          "nm_value_bn": 0.0,
+          "is_ceiling": false
+        },
+        {
+          "code": "ADG",
+          "pct_change": -0.77,
+          "nm_value_bn": 0.0,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [],
+      "fg_top_sell": [
+        {
+          "code": "YEG",
+          "net_val_bn": -0.1
+        }
+      ]
+    },
+    {
+      "sector": "Hàng hóa và dịch vụ công nghiệp",
+      "pct_change": 0.67,
+      "matched_vol_k": 33332.0,
+      "matched_val_bn": 683.8,
+      "vol_vs_5d": 1.4,
+      "fg_net_vol_k": 885.3,
+      "fg_net_val_bn": 16.5,
+      "advances": 16,
+      "declines": 18,
+      "notable": [
+        {
+          "code": "PVT",
+          "pct_change": 6.85,
+          "nm_value_bn": 177.9,
+          "is_ceiling": true
+        },
+        {
+          "code": "PVP",
+          "pct_change": 6.94,
+          "nm_value_bn": 18.9,
+          "is_ceiling": true
+        },
+        {
+          "code": "VTP",
+          "pct_change": 1.55,
+          "nm_value_bn": 17.9,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "PVT",
+          "net_val_bn": 11.6
+        },
+        {
+          "code": "GMD",
+          "net_val_bn": 5.2
+        },
+        {
+          "code": "VTP",
+          "net_val_bn": 3.3
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "GEE",
+          "net_val_bn": -6.5
+        },
+        {
+          "code": "AAA",
+          "net_val_bn": -0.5
+        },
+        {
+          "code": "PVP",
+          "net_val_bn": -0.2
+        }
+      ]
+    },
+    {
+      "sector": "Bảo hiểm",
+      "pct_change": 0.34,
+      "matched_vol_k": 649.0,
+      "matched_val_bn": 31.7,
+      "vol_vs_5d": 0.78,
+      "fg_net_vol_k": 18.2,
+      "fg_net_val_bn": 1.2,
+      "advances": 1,
+      "declines": 2,
+      "notable": [
+        {
+          "code": "BVH",
+          "pct_change": 0.38,
+          "nm_value_bn": 30.8,
+          "is_ceiling": false
+        },
+        {
+          "code": "MIG",
+          "pct_change": -1.48,
+          "nm_value_bn": 0.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "BMI",
+          "pct_change": 0.0,
+          "nm_value_bn": 0.2,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "BVH",
+          "net_val_bn": 1.3
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "MIG",
+          "net_val_bn": -0.1
+        }
+      ]
+    },
+    {
+      "sector": "Dịch vụ tiện ích",
+      "pct_change": 0.24,
+      "matched_vol_k": 5615.0,
+      "matched_val_bn": 154.1,
+      "vol_vs_5d": 0.93,
+      "fg_net_vol_k": 365.5,
+      "fg_net_val_bn": 13.7,
+      "advances": 12,
+      "declines": 11,
+      "notable": [
+        {
+          "code": "GAS",
+          "pct_change": 0.28,
+          "nm_value_bn": 81.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "POW",
+          "pct_change": 0.78,
+          "nm_value_bn": 43.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "BWE",
+          "pct_change": 4.03,
+          "nm_value_bn": 1.7,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "GAS",
+          "net_val_bn": 10.9
+        },
+        {
+          "code": "POW",
+          "net_val_bn": 2.7
+        },
+        {
+          "code": "REE",
+          "net_val_bn": 0.2
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "NT2",
+          "net_val_bn": -0.3
+        },
+        {
+          "code": "PPC",
+          "net_val_bn": -0.1
+        }
+      ]
+    },
+    {
+      "sector": "Thực phẩm & Đồ uống",
+      "pct_change": -0.11,
+      "matched_vol_k": 19553.6,
+      "matched_val_bn": 651.3,
+      "vol_vs_5d": 1.26,
+      "fg_net_vol_k": -132.1,
+      "fg_net_val_bn": -25.1,
+      "advances": 12,
+      "declines": 14,
+      "notable": [
+        {
+          "code": "MSN",
+          "pct_change": -0.76,
+          "nm_value_bn": 165.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "MCH",
+          "pct_change": -2.24,
+          "nm_value_bn": 93.1,
+          "is_ceiling": false
+        },
+        {
+          "code": "ANV",
+          "pct_change": -2.82,
+          "nm_value_bn": 26.5,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "SBT",
+          "net_val_bn": 11.1
+        },
+        {
+          "code": "NAF",
+          "net_val_bn": 4.3
+        },
+        {
+          "code": "PAN",
+          "net_val_bn": 1.1
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "MCH",
+          "net_val_bn": -27.3
+        },
+        {
+          "code": "VHC",
+          "net_val_bn": -5.5
+        },
+        {
+          "code": "HAG",
+          "net_val_bn": -3.6
+        }
+      ]
+    },
+    {
+      "sector": "Ngân hàng",
+      "pct_change": -0.14,
+      "matched_vol_k": 135779.3,
+      "matched_val_bn": 2546.5,
+      "vol_vs_5d": 1.33,
+      "fg_net_vol_k": 144.3,
+      "fg_net_val_bn": 82.4,
+      "advances": 8,
+      "declines": 12,
+      "notable": [
+        {
+          "code": "MBB",
+          "pct_change": -1.66,
+          "nm_value_bn": 272.5,
+          "is_ceiling": false
+        },
+        {
+          "code": "VCB",
+          "pct_change": -0.32,
+          "nm_value_bn": 271.9,
+          "is_ceiling": false
+        },
+        {
+          "code": "SHB",
+          "pct_change": -0.49,
+          "nm_value_bn": 233.4,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "ACB",
+          "net_val_bn": 92.8
+        },
+        {
+          "code": "BID",
+          "net_val_bn": 75.1
+        },
+        {
+          "code": "CTG",
+          "net_val_bn": 42.9
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "MBB",
+          "net_val_bn": -82.9
+        },
+        {
+          "code": "TCB",
+          "net_val_bn": -72.1
+        },
+        {
+          "code": "SHB",
+          "net_val_bn": -51.2
+        }
+      ]
+    },
+    {
+      "sector": "Viễn thông",
+      "pct_change": -0.17,
+      "matched_vol_k": 141.9,
+      "matched_val_bn": 8.4,
+      "vol_vs_5d": 0.63,
+      "fg_net_vol_k": -15.5,
+      "fg_net_val_bn": -0.9,
+      "advances": 0,
+      "declines": 1,
+      "notable": [
+        {
+          "code": "CTR",
+          "pct_change": -0.17,
+          "nm_value_bn": 8.4,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [],
+      "fg_top_sell": [
+        {
+          "code": "CTR",
+          "net_val_bn": -0.9
+        }
+      ]
+    },
+    {
+      "sector": "Hóa chất",
+      "pct_change": -0.22,
+      "matched_vol_k": 9134.1,
+      "matched_val_bn": 223.2,
+      "vol_vs_5d": 1.25,
+      "fg_net_vol_k": -788.9,
+      "fg_net_val_bn": -21.3,
+      "advances": 9,
+      "declines": 7,
+      "notable": [
+        {
+          "code": "DCM",
+          "pct_change": -0.88,
+          "nm_value_bn": 42.2,
+          "is_ceiling": false
+        },
+        {
+          "code": "DGC",
+          "pct_change": -2.27,
+          "nm_value_bn": 27.4,
+          "is_ceiling": false
+        },
+        {
+          "code": "CSV",
+          "pct_change": -0.85,
+          "nm_value_bn": 21.4,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "PHR",
+          "net_val_bn": 2.1
+        },
+        {
+          "code": "CSV",
+          "net_val_bn": 1.2
+        },
+        {
+          "code": "DPR",
+          "net_val_bn": 0.5
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "DCM",
+          "net_val_bn": -15.0
+        },
+        {
+          "code": "DGC",
+          "net_val_bn": -6.0
+        },
+        {
+          "code": "DPM",
+          "net_val_bn": -3.6
+        }
+      ]
+    },
+    {
+      "sector": "Tài nguyên",
+      "pct_change": -0.48,
+      "matched_vol_k": 25339.2,
+      "matched_val_bn": 387.8,
+      "vol_vs_5d": 1.13,
+      "fg_net_vol_k": 984.7,
+      "fg_net_val_bn": 46.8,
+      "advances": 9,
+      "declines": 11,
+      "notable": [
+        {
+          "code": "HPG",
+          "pct_change": -0.5,
+          "nm_value_bn": 277.2,
+          "is_ceiling": false
+        },
+        {
+          "code": "HSG",
+          "pct_change": -0.1,
+          "nm_value_bn": 57.7,
+          "is_ceiling": false
+        },
+        {
+          "code": "NKG",
+          "pct_change": -1.45,
+          "nm_value_bn": 18.7,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "HPG",
+          "net_val_bn": 76.2
+        },
+        {
+          "code": "NKG",
+          "net_val_bn": 1.5
+        },
+        {
+          "code": "MZG",
+          "net_val_bn": 0.9
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "HSG",
+          "net_val_bn": -28.7
+        },
+        {
+          "code": "DHC",
+          "net_val_bn": -2.8
+        },
+        {
+          "code": "HII",
+          "net_val_bn": -0.2
+        }
+      ]
+    },
+    {
+      "sector": "Đồ dùng cá nhân và đồ gia dụng",
+      "pct_change": -0.84,
+      "matched_vol_k": 3269.6,
+      "matched_val_bn": 35.9,
+      "vol_vs_5d": 0.92,
+      "fg_net_vol_k": -29.8,
+      "fg_net_val_bn": -0.1,
+      "advances": 5,
+      "declines": 17,
+      "notable": [
+        {
+          "code": "TCM",
+          "pct_change": -1.45,
+          "nm_value_bn": 11.2,
+          "is_ceiling": false
+        },
+        {
+          "code": "TLG",
+          "pct_change": -1.09,
+          "nm_value_bn": 10.3,
+          "is_ceiling": false
+        },
+        {
+          "code": "MSH",
+          "pct_change": -0.69,
+          "nm_value_bn": 4.3,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "MSH",
+          "net_val_bn": 0.6
+        },
+        {
+          "code": "LIX",
+          "net_val_bn": 0.2
+        },
+        {
+          "code": "GDT",
+          "net_val_bn": 0.1
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "TCM",
+          "net_val_bn": -0.5
+        },
+        {
+          "code": "TLG",
+          "net_val_bn": -0.4
+        }
+      ]
+    },
+    {
+      "sector": "Du lịch & Giải trí",
+      "pct_change": -0.92,
+      "matched_vol_k": 3498.8,
+      "matched_val_bn": 184.3,
+      "vol_vs_5d": 1.04,
+      "fg_net_vol_k": -85.8,
+      "fg_net_val_bn": 1.5,
+      "advances": 3,
+      "declines": 4,
+      "notable": [
+        {
+          "code": "VJC",
+          "pct_change": -0.97,
+          "nm_value_bn": 115.8,
+          "is_ceiling": false
+        },
+        {
+          "code": "VPL",
+          "pct_change": -1.41,
+          "nm_value_bn": 51.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "HVN",
+          "pct_change": -2.43,
+          "nm_value_bn": 10.8,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "VPL",
+          "net_val_bn": 8.5
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "VJC",
+          "net_val_bn": -3.7
+        },
+        {
+          "code": "HVN",
+          "net_val_bn": -3.3
+        }
+      ]
+    },
+    {
+      "sector": "Bất động sản",
+      "pct_change": -1.11,
+      "matched_vol_k": 96349.0,
+      "matched_val_bn": 1612.0,
+      "vol_vs_5d": 1.19,
+      "fg_net_vol_k": -5050.8,
+      "fg_net_val_bn": -133.6,
+      "advances": 15,
+      "declines": 39,
+      "notable": [
+        {
+          "code": "VIC",
+          "pct_change": -0.33,
+          "nm_value_bn": 400.5,
+          "is_ceiling": false
+        },
+        {
+          "code": "VHM",
+          "pct_change": -0.54,
+          "nm_value_bn": 262.2,
+          "is_ceiling": false
+        },
+        {
+          "code": "VPI",
+          "pct_change": -4.46,
+          "nm_value_bn": 129.8,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "VHM",
+          "net_val_bn": 84.0
+        },
+        {
+          "code": "NVL",
+          "net_val_bn": 18.5
+        },
+        {
+          "code": "VCG",
+          "net_val_bn": 5.2
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "VIC",
+          "net_val_bn": -141.6
+        },
+        {
+          "code": "DIG",
+          "net_val_bn": -30.5
+        },
+        {
+          "code": "DXG",
+          "net_val_bn": -13.5
+        }
+      ]
+    },
+    {
+      "sector": "Xây dựng & Vật liệu",
+      "pct_change": -1.13,
+      "matched_vol_k": 7542.2,
+      "matched_val_bn": 116.4,
+      "vol_vs_5d": 0.79,
+      "fg_net_vol_k": -420.5,
+      "fg_net_val_bn": -12.2,
+      "advances": 13,
+      "declines": 26,
+      "notable": [
+        {
+          "code": "CTD",
+          "pct_change": -1.48,
+          "nm_value_bn": 26.4,
+          "is_ceiling": false
+        },
+        {
+          "code": "GEL",
+          "pct_change": -0.63,
+          "nm_value_bn": 21.0,
+          "is_ceiling": false
+        },
+        {
+          "code": "DPG",
+          "pct_change": -2.25,
+          "nm_value_bn": 6.6,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "HTN",
+          "net_val_bn": 0.1
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "CTD",
+          "net_val_bn": -4.1
+        },
+        {
+          "code": "PC1",
+          "net_val_bn": -2.5
+        },
+        {
+          "code": "BMP",
+          "net_val_bn": -2.1
+        }
+      ]
+    },
+    {
+      "sector": "Công nghệ",
+      "pct_change": -1.37,
+      "matched_vol_k": 10700.4,
+      "matched_val_bn": 424.5,
+      "vol_vs_5d": 0.87,
+      "fg_net_vol_k": 1547.0,
+      "fg_net_val_bn": 69.6,
+      "advances": 2,
+      "declines": 6,
+      "notable": [
+        {
+          "code": "FPT",
+          "pct_change": -1.47,
+          "nm_value_bn": 382.8,
+          "is_ceiling": false
+        },
+        {
+          "code": "ELC",
+          "pct_change": -4.55,
+          "nm_value_bn": 12.4,
+          "is_ceiling": false
+        },
+        {
+          "code": "TYA",
+          "pct_change": -2.69,
+          "nm_value_bn": 0.9,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "FPT",
+          "net_val_bn": 66.4
+        },
+        {
+          "code": "CMG",
+          "net_val_bn": 3.2
+        }
+      ],
+      "fg_top_sell": []
+    },
+    {
+      "sector": "Dịch vụ tài chính",
+      "pct_change": -1.5,
+      "matched_vol_k": 68413.3,
+      "matched_val_bn": 1054.7,
+      "vol_vs_5d": 1.27,
+      "fg_net_vol_k": 1339.0,
+      "fg_net_val_bn": 21.5,
+      "advances": 5,
+      "declines": 16,
+      "notable": [
+        {
+          "code": "VIX",
+          "pct_change": -1.67,
+          "nm_value_bn": 303.9,
+          "is_ceiling": false
+        },
+        {
+          "code": "SSI",
+          "pct_change": -1.36,
+          "nm_value_bn": 200.7,
+          "is_ceiling": false
+        },
+        {
+          "code": "VCI",
+          "pct_change": -2.01,
+          "nm_value_bn": 106.9,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "VIX",
+          "net_val_bn": 23.5
+        },
+        {
+          "code": "VCK",
+          "net_val_bn": 13.4
+        },
+        {
+          "code": "HCM",
+          "net_val_bn": 6.8
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "FTS",
+          "net_val_bn": -16.2
+        },
+        {
+          "code": "VCI",
+          "net_val_bn": -5.5
+        },
+        {
+          "code": "VPX",
+          "net_val_bn": -2.4
+        }
+      ]
+    },
+    {
+      "sector": "Dịch vụ bán lẻ",
+      "pct_change": -1.64,
+      "matched_vol_k": 15435.4,
+      "matched_val_bn": 441.3,
+      "vol_vs_5d": 0.76,
+      "fg_net_vol_k": 1698.0,
+      "fg_net_val_bn": 16.5,
+      "advances": 5,
+      "declines": 6,
+      "notable": [
+        {
+          "code": "PNJ",
+          "pct_change": -3.38,
+          "nm_value_bn": 153.4,
+          "is_ceiling": false
+        },
+        {
+          "code": "MWG",
+          "pct_change": -0.43,
+          "nm_value_bn": 129.0,
+          "is_ceiling": false
+        },
+        {
+          "code": "FRT",
+          "pct_change": -0.26,
+          "nm_value_bn": 71.5,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "DMX",
+          "net_val_bn": 22.3
+        },
+        {
+          "code": "PNJ",
+          "net_val_bn": 11.2
+        },
+        {
+          "code": "CRC",
+          "net_val_bn": 3.6
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "FRT",
+          "net_val_bn": -16.5
+        },
+        {
+          "code": "DGW",
+          "net_val_bn": -4.1
+        },
+        {
+          "code": "CTF",
+          "net_val_bn": -0.1
+        }
+      ]
+    },
+    {
+      "sector": "Ôtô & linh kiện phụ tùng",
+      "pct_change": -2.78,
+      "matched_vol_k": 1528.8,
+      "matched_val_bn": 23.4,
+      "vol_vs_5d": 0.78,
+      "fg_net_vol_k": -293.9,
+      "fg_net_val_bn": -3.5,
+      "advances": 1,
+      "declines": 5,
+      "notable": [
+        {
+          "code": "VVS",
+          "pct_change": -4.06,
+          "nm_value_bn": 12.3,
+          "is_ceiling": false
+        },
+        {
+          "code": "HHS",
+          "pct_change": -1.35,
+          "nm_value_bn": 10.0,
+          "is_ceiling": false
+        },
+        {
+          "code": "DRC",
+          "pct_change": -0.12,
+          "nm_value_bn": 0.4,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [],
+      "fg_top_sell": [
+        {
+          "code": "HHS",
+          "net_val_bn": -2.2
+        },
+        {
+          "code": "VVS",
+          "net_val_bn": -1.3
+        }
+      ]
+    }
+  ],
+  "sectors_by_fg": [
+    {
+      "sector": "Ngân hàng",
+      "pct_change": -0.14,
+      "matched_vol_k": 135779.3,
+      "matched_val_bn": 2546.5,
+      "vol_vs_5d": 1.33,
+      "fg_net_vol_k": 144.3,
+      "fg_net_val_bn": 82.4,
+      "advances": 8,
+      "declines": 12,
+      "notable": [
+        {
+          "code": "MBB",
+          "pct_change": -1.66,
+          "nm_value_bn": 272.5,
+          "is_ceiling": false
+        },
+        {
+          "code": "VCB",
+          "pct_change": -0.32,
+          "nm_value_bn": 271.9,
+          "is_ceiling": false
+        },
+        {
+          "code": "SHB",
+          "pct_change": -0.49,
+          "nm_value_bn": 233.4,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "ACB",
+          "net_val_bn": 92.8
+        },
+        {
+          "code": "BID",
+          "net_val_bn": 75.1
+        },
+        {
+          "code": "CTG",
+          "net_val_bn": 42.9
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "MBB",
+          "net_val_bn": -82.9
+        },
+        {
+          "code": "TCB",
+          "net_val_bn": -72.1
+        },
+        {
+          "code": "SHB",
+          "net_val_bn": -51.2
+        }
+      ]
+    },
+    {
+      "sector": "Công nghệ",
+      "pct_change": -1.37,
+      "matched_vol_k": 10700.4,
+      "matched_val_bn": 424.5,
+      "vol_vs_5d": 0.87,
+      "fg_net_vol_k": 1547.0,
+      "fg_net_val_bn": 69.6,
+      "advances": 2,
+      "declines": 6,
+      "notable": [
+        {
+          "code": "FPT",
+          "pct_change": -1.47,
+          "nm_value_bn": 382.8,
+          "is_ceiling": false
+        },
+        {
+          "code": "ELC",
+          "pct_change": -4.55,
+          "nm_value_bn": 12.4,
+          "is_ceiling": false
+        },
+        {
+          "code": "TYA",
+          "pct_change": -2.69,
+          "nm_value_bn": 0.9,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "FPT",
+          "net_val_bn": 66.4
+        },
+        {
+          "code": "CMG",
+          "net_val_bn": 3.2
+        }
+      ],
+      "fg_top_sell": []
+    },
+    {
+      "sector": "Tài nguyên",
+      "pct_change": -0.48,
+      "matched_vol_k": 25339.2,
+      "matched_val_bn": 387.8,
+      "vol_vs_5d": 1.13,
+      "fg_net_vol_k": 984.7,
+      "fg_net_val_bn": 46.8,
+      "advances": 9,
+      "declines": 11,
+      "notable": [
+        {
+          "code": "HPG",
+          "pct_change": -0.5,
+          "nm_value_bn": 277.2,
+          "is_ceiling": false
+        },
+        {
+          "code": "HSG",
+          "pct_change": -0.1,
+          "nm_value_bn": 57.7,
+          "is_ceiling": false
+        },
+        {
+          "code": "NKG",
+          "pct_change": -1.45,
+          "nm_value_bn": 18.7,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "HPG",
+          "net_val_bn": 76.2
+        },
+        {
+          "code": "NKG",
+          "net_val_bn": 1.5
+        },
+        {
+          "code": "MZG",
+          "net_val_bn": 0.9
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "HSG",
+          "net_val_bn": -28.7
+        },
+        {
+          "code": "DHC",
+          "net_val_bn": -2.8
+        },
+        {
+          "code": "HII",
+          "net_val_bn": -0.2
+        }
+      ]
+    },
+    {
+      "sector": "Dầu khí",
+      "pct_change": 4.5,
+      "matched_vol_k": 30817.6,
+      "matched_val_bn": 651.4,
+      "vol_vs_5d": 2.69,
+      "fg_net_vol_k": 1755.7,
+      "fg_net_val_bn": 35.4,
+      "advances": 4,
+      "declines": 0,
+      "notable": [
+        {
+          "code": "BSR",
+          "pct_change": 5.52,
+          "nm_value_bn": 442.3,
+          "is_ceiling": false
+        },
+        {
+          "code": "PVD",
+          "pct_change": 3.83,
+          "nm_value_bn": 113.8,
+          "is_ceiling": false
+        },
+        {
+          "code": "PLX",
+          "pct_change": 0.51,
+          "nm_value_bn": 94.5,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "BSR",
+          "net_val_bn": 25.2
+        },
+        {
+          "code": "PVD",
+          "net_val_bn": 8.7
+        },
+        {
+          "code": "PLX",
+          "net_val_bn": 1.4
+        }
+      ],
+      "fg_top_sell": []
+    },
+    {
+      "sector": "Dịch vụ tài chính",
+      "pct_change": -1.5,
+      "matched_vol_k": 68413.3,
+      "matched_val_bn": 1054.7,
+      "vol_vs_5d": 1.27,
+      "fg_net_vol_k": 1339.0,
+      "fg_net_val_bn": 21.5,
+      "advances": 5,
+      "declines": 16,
+      "notable": [
+        {
+          "code": "VIX",
+          "pct_change": -1.67,
+          "nm_value_bn": 303.9,
+          "is_ceiling": false
+        },
+        {
+          "code": "SSI",
+          "pct_change": -1.36,
+          "nm_value_bn": 200.7,
+          "is_ceiling": false
+        },
+        {
+          "code": "VCI",
+          "pct_change": -2.01,
+          "nm_value_bn": 106.9,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "VIX",
+          "net_val_bn": 23.5
+        },
+        {
+          "code": "VCK",
+          "net_val_bn": 13.4
+        },
+        {
+          "code": "HCM",
+          "net_val_bn": 6.8
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "FTS",
+          "net_val_bn": -16.2
+        },
+        {
+          "code": "VCI",
+          "net_val_bn": -5.5
+        },
+        {
+          "code": "VPX",
+          "net_val_bn": -2.4
+        }
+      ]
+    },
+    {
+      "sector": "Hàng hóa và dịch vụ công nghiệp",
+      "pct_change": 0.67,
+      "matched_vol_k": 33332.0,
+      "matched_val_bn": 683.8,
+      "vol_vs_5d": 1.4,
+      "fg_net_vol_k": 885.3,
+      "fg_net_val_bn": 16.5,
+      "advances": 16,
+      "declines": 18,
+      "notable": [
+        {
+          "code": "PVT",
+          "pct_change": 6.85,
+          "nm_value_bn": 177.9,
+          "is_ceiling": true
+        },
+        {
+          "code": "PVP",
+          "pct_change": 6.94,
+          "nm_value_bn": 18.9,
+          "is_ceiling": true
+        },
+        {
+          "code": "VTP",
+          "pct_change": 1.55,
+          "nm_value_bn": 17.9,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "PVT",
+          "net_val_bn": 11.6
+        },
+        {
+          "code": "GMD",
+          "net_val_bn": 5.2
+        },
+        {
+          "code": "VTP",
+          "net_val_bn": 3.3
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "GEE",
+          "net_val_bn": -6.5
+        },
+        {
+          "code": "AAA",
+          "net_val_bn": -0.5
+        },
+        {
+          "code": "PVP",
+          "net_val_bn": -0.2
+        }
+      ]
+    },
+    {
+      "sector": "Dịch vụ bán lẻ",
+      "pct_change": -1.64,
+      "matched_vol_k": 15435.4,
+      "matched_val_bn": 441.3,
+      "vol_vs_5d": 0.76,
+      "fg_net_vol_k": 1698.0,
+      "fg_net_val_bn": 16.5,
+      "advances": 5,
+      "declines": 6,
+      "notable": [
+        {
+          "code": "PNJ",
+          "pct_change": -3.38,
+          "nm_value_bn": 153.4,
+          "is_ceiling": false
+        },
+        {
+          "code": "MWG",
+          "pct_change": -0.43,
+          "nm_value_bn": 129.0,
+          "is_ceiling": false
+        },
+        {
+          "code": "FRT",
+          "pct_change": -0.26,
+          "nm_value_bn": 71.5,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "DMX",
+          "net_val_bn": 22.3
+        },
+        {
+          "code": "PNJ",
+          "net_val_bn": 11.2
+        },
+        {
+          "code": "CRC",
+          "net_val_bn": 3.6
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "FRT",
+          "net_val_bn": -16.5
+        },
+        {
+          "code": "DGW",
+          "net_val_bn": -4.1
+        },
+        {
+          "code": "CTF",
+          "net_val_bn": -0.1
+        }
+      ]
+    },
+    {
+      "sector": "Dịch vụ tiện ích",
+      "pct_change": 0.24,
+      "matched_vol_k": 5615.0,
+      "matched_val_bn": 154.1,
+      "vol_vs_5d": 0.93,
+      "fg_net_vol_k": 365.5,
+      "fg_net_val_bn": 13.7,
+      "advances": 12,
+      "declines": 11,
+      "notable": [
+        {
+          "code": "GAS",
+          "pct_change": 0.28,
+          "nm_value_bn": 81.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "POW",
+          "pct_change": 0.78,
+          "nm_value_bn": 43.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "BWE",
+          "pct_change": 4.03,
+          "nm_value_bn": 1.7,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "GAS",
+          "net_val_bn": 10.9
+        },
+        {
+          "code": "POW",
+          "net_val_bn": 2.7
+        },
+        {
+          "code": "REE",
+          "net_val_bn": 0.2
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "NT2",
+          "net_val_bn": -0.3
+        },
+        {
+          "code": "PPC",
+          "net_val_bn": -0.1
+        }
+      ]
+    },
+    {
+      "sector": "Du lịch & Giải trí",
+      "pct_change": -0.92,
+      "matched_vol_k": 3498.8,
+      "matched_val_bn": 184.3,
+      "vol_vs_5d": 1.04,
+      "fg_net_vol_k": -85.8,
+      "fg_net_val_bn": 1.5,
+      "advances": 3,
+      "declines": 4,
+      "notable": [
+        {
+          "code": "VJC",
+          "pct_change": -0.97,
+          "nm_value_bn": 115.8,
+          "is_ceiling": false
+        },
+        {
+          "code": "VPL",
+          "pct_change": -1.41,
+          "nm_value_bn": 51.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "HVN",
+          "pct_change": -2.43,
+          "nm_value_bn": 10.8,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "VPL",
+          "net_val_bn": 8.5
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "VJC",
+          "net_val_bn": -3.7
+        },
+        {
+          "code": "HVN",
+          "net_val_bn": -3.3
+        }
+      ]
+    },
+    {
+      "sector": "Bảo hiểm",
+      "pct_change": 0.34,
+      "matched_vol_k": 649.0,
+      "matched_val_bn": 31.7,
+      "vol_vs_5d": 0.78,
+      "fg_net_vol_k": 18.2,
+      "fg_net_val_bn": 1.2,
+      "advances": 1,
+      "declines": 2,
+      "notable": [
+        {
+          "code": "BVH",
+          "pct_change": 0.38,
+          "nm_value_bn": 30.8,
+          "is_ceiling": false
+        },
+        {
+          "code": "MIG",
+          "pct_change": -1.48,
+          "nm_value_bn": 0.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "BMI",
+          "pct_change": 0.0,
+          "nm_value_bn": 0.2,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "BVH",
+          "net_val_bn": 1.3
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "MIG",
+          "net_val_bn": -0.1
+        }
+      ]
+    },
+    {
+      "sector": "Phương tiện truyền thông",
+      "pct_change": 0.93,
+      "matched_vol_k": 283.6,
+      "matched_val_bn": 1.8,
+      "vol_vs_5d": 0.87,
+      "fg_net_vol_k": -15.8,
+      "fg_net_val_bn": -0.1,
+      "advances": 2,
+      "declines": 1,
+      "notable": [
+        {
+          "code": "YEG",
+          "pct_change": 0.93,
+          "nm_value_bn": 1.8,
+          "is_ceiling": false
+        },
+        {
+          "code": "SVT",
+          "pct_change": 0.58,
+          "nm_value_bn": 0.0,
+          "is_ceiling": false
+        },
+        {
+          "code": "ADG",
+          "pct_change": -0.77,
+          "nm_value_bn": 0.0,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [],
+      "fg_top_sell": [
+        {
+          "code": "YEG",
+          "net_val_bn": -0.1
+        }
+      ]
+    },
+    {
+      "sector": "Đồ dùng cá nhân và đồ gia dụng",
+      "pct_change": -0.84,
+      "matched_vol_k": 3269.6,
+      "matched_val_bn": 35.9,
+      "vol_vs_5d": 0.92,
+      "fg_net_vol_k": -29.8,
+      "fg_net_val_bn": -0.1,
+      "advances": 5,
+      "declines": 17,
+      "notable": [
+        {
+          "code": "TCM",
+          "pct_change": -1.45,
+          "nm_value_bn": 11.2,
+          "is_ceiling": false
+        },
+        {
+          "code": "TLG",
+          "pct_change": -1.09,
+          "nm_value_bn": 10.3,
+          "is_ceiling": false
+        },
+        {
+          "code": "MSH",
+          "pct_change": -0.69,
+          "nm_value_bn": 4.3,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "MSH",
+          "net_val_bn": 0.6
+        },
+        {
+          "code": "LIX",
+          "net_val_bn": 0.2
+        },
+        {
+          "code": "GDT",
+          "net_val_bn": 0.1
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "TCM",
+          "net_val_bn": -0.5
+        },
+        {
+          "code": "TLG",
+          "net_val_bn": -0.4
+        }
+      ]
+    },
+    {
+      "sector": "Y tế",
+      "pct_change": 6.85,
+      "matched_vol_k": 18579.2,
+      "matched_val_bn": 179.9,
+      "vol_vs_5d": 72.69,
+      "fg_net_vol_k": -17.0,
+      "fg_net_val_bn": -0.4,
+      "advances": 5,
+      "declines": 3,
+      "notable": [
+        {
+          "code": "DCL",
+          "pct_change": 6.92,
+          "nm_value_bn": 178.1,
+          "is_ceiling": true
+        },
+        {
+          "code": "DHG",
+          "pct_change": 0.23,
+          "nm_value_bn": 0.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "TNH",
+          "pct_change": 0.47,
+          "nm_value_bn": 0.4,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [],
+      "fg_top_sell": [
+        {
+          "code": "IMP",
+          "net_val_bn": -0.4
+        }
+      ]
+    },
+    {
+      "sector": "Viễn thông",
+      "pct_change": -0.17,
+      "matched_vol_k": 141.9,
+      "matched_val_bn": 8.4,
+      "vol_vs_5d": 0.63,
+      "fg_net_vol_k": -15.5,
+      "fg_net_val_bn": -0.9,
+      "advances": 0,
+      "declines": 1,
+      "notable": [
+        {
+          "code": "CTR",
+          "pct_change": -0.17,
+          "nm_value_bn": 8.4,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [],
+      "fg_top_sell": [
+        {
+          "code": "CTR",
+          "net_val_bn": -0.9
+        }
+      ]
+    },
+    {
+      "sector": "Ôtô & linh kiện phụ tùng",
+      "pct_change": -2.78,
+      "matched_vol_k": 1528.8,
+      "matched_val_bn": 23.4,
+      "vol_vs_5d": 0.78,
+      "fg_net_vol_k": -293.9,
+      "fg_net_val_bn": -3.5,
+      "advances": 1,
+      "declines": 5,
+      "notable": [
+        {
+          "code": "VVS",
+          "pct_change": -4.06,
+          "nm_value_bn": 12.3,
+          "is_ceiling": false
+        },
+        {
+          "code": "HHS",
+          "pct_change": -1.35,
+          "nm_value_bn": 10.0,
+          "is_ceiling": false
+        },
+        {
+          "code": "DRC",
+          "pct_change": -0.12,
+          "nm_value_bn": 0.4,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [],
+      "fg_top_sell": [
+        {
+          "code": "HHS",
+          "net_val_bn": -2.2
+        },
+        {
+          "code": "VVS",
+          "net_val_bn": -1.3
+        }
+      ]
+    },
+    {
+      "sector": "Xây dựng & Vật liệu",
+      "pct_change": -1.13,
+      "matched_vol_k": 7542.2,
+      "matched_val_bn": 116.4,
+      "vol_vs_5d": 0.79,
+      "fg_net_vol_k": -420.5,
+      "fg_net_val_bn": -12.2,
+      "advances": 13,
+      "declines": 26,
+      "notable": [
+        {
+          "code": "CTD",
+          "pct_change": -1.48,
+          "nm_value_bn": 26.4,
+          "is_ceiling": false
+        },
+        {
+          "code": "GEL",
+          "pct_change": -0.63,
+          "nm_value_bn": 21.0,
+          "is_ceiling": false
+        },
+        {
+          "code": "DPG",
+          "pct_change": -2.25,
+          "nm_value_bn": 6.6,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "HTN",
+          "net_val_bn": 0.1
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "CTD",
+          "net_val_bn": -4.1
+        },
+        {
+          "code": "PC1",
+          "net_val_bn": -2.5
+        },
+        {
+          "code": "BMP",
+          "net_val_bn": -2.1
+        }
+      ]
+    },
+    {
+      "sector": "Hóa chất",
+      "pct_change": -0.22,
+      "matched_vol_k": 9134.1,
+      "matched_val_bn": 223.2,
+      "vol_vs_5d": 1.25,
+      "fg_net_vol_k": -788.9,
+      "fg_net_val_bn": -21.3,
+      "advances": 9,
+      "declines": 7,
+      "notable": [
+        {
+          "code": "DCM",
+          "pct_change": -0.88,
+          "nm_value_bn": 42.2,
+          "is_ceiling": false
+        },
+        {
+          "code": "DGC",
+          "pct_change": -2.27,
+          "nm_value_bn": 27.4,
+          "is_ceiling": false
+        },
+        {
+          "code": "CSV",
+          "pct_change": -0.85,
+          "nm_value_bn": 21.4,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "PHR",
+          "net_val_bn": 2.1
+        },
+        {
+          "code": "CSV",
+          "net_val_bn": 1.2
+        },
+        {
+          "code": "DPR",
+          "net_val_bn": 0.5
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "DCM",
+          "net_val_bn": -15.0
+        },
+        {
+          "code": "DGC",
+          "net_val_bn": -6.0
+        },
+        {
+          "code": "DPM",
+          "net_val_bn": -3.6
+        }
+      ]
+    },
+    {
+      "sector": "Thực phẩm & Đồ uống",
+      "pct_change": -0.11,
+      "matched_vol_k": 19553.6,
+      "matched_val_bn": 651.3,
+      "vol_vs_5d": 1.26,
+      "fg_net_vol_k": -132.1,
+      "fg_net_val_bn": -25.1,
+      "advances": 12,
+      "declines": 14,
+      "notable": [
+        {
+          "code": "MSN",
+          "pct_change": -0.76,
+          "nm_value_bn": 165.6,
+          "is_ceiling": false
+        },
+        {
+          "code": "MCH",
+          "pct_change": -2.24,
+          "nm_value_bn": 93.1,
+          "is_ceiling": false
+        },
+        {
+          "code": "ANV",
+          "pct_change": -2.82,
+          "nm_value_bn": 26.5,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "SBT",
+          "net_val_bn": 11.1
+        },
+        {
+          "code": "NAF",
+          "net_val_bn": 4.3
+        },
+        {
+          "code": "PAN",
+          "net_val_bn": 1.1
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "MCH",
+          "net_val_bn": -27.3
+        },
+        {
+          "code": "VHC",
+          "net_val_bn": -5.5
+        },
+        {
+          "code": "HAG",
+          "net_val_bn": -3.6
+        }
+      ]
+    },
+    {
+      "sector": "Bất động sản",
+      "pct_change": -1.11,
+      "matched_vol_k": 96349.0,
+      "matched_val_bn": 1612.0,
+      "vol_vs_5d": 1.19,
+      "fg_net_vol_k": -5050.8,
+      "fg_net_val_bn": -133.6,
+      "advances": 15,
+      "declines": 39,
+      "notable": [
+        {
+          "code": "VIC",
+          "pct_change": -0.33,
+          "nm_value_bn": 400.5,
+          "is_ceiling": false
+        },
+        {
+          "code": "VHM",
+          "pct_change": -0.54,
+          "nm_value_bn": 262.2,
+          "is_ceiling": false
+        },
+        {
+          "code": "VPI",
+          "pct_change": -4.46,
+          "nm_value_bn": 129.8,
+          "is_ceiling": false
+        }
+      ],
+      "fg_top_buy": [
+        {
+          "code": "VHM",
+          "net_val_bn": 84.0
+        },
+        {
+          "code": "NVL",
+          "net_val_bn": 18.5
+        },
+        {
+          "code": "VCG",
+          "net_val_bn": 5.2
+        }
+      ],
+      "fg_top_sell": [
+        {
+          "code": "VIC",
+          "net_val_bn": -141.6
+        },
+        {
+          "code": "DIG",
+          "net_val_bn": -30.5
+        },
+        {
+          "code": "DXG",
+          "net_val_bn": -13.5
+        }
+      ]
+    }
+  ],
+  "index_leaders": [
+    {
+      "code": "BSR",
+      "score": 1.2,
+      "pct_change": 5.52
+    },
+    {
+      "code": "DMX",
+      "score": 0.26,
+      "pct_change": 1.38
+    },
+    {
+      "code": "GVR",
+      "score": 0.21,
+      "pct_change": 0.9
+    }
+  ],
+  "index_laggards": [
+    {
+      "code": "VIC",
+      "score": -1.3,
+      "pct_change": -0.33
+    },
+    {
+      "code": "MCH",
+      "score": -0.71,
+      "pct_change": -2.24
+    },
+    {
+      "code": "VHM",
+      "score": -0.51,
+      "pct_change": -0.54
+    }
+  ]
+}

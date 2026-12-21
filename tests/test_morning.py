@@ -169,7 +169,7 @@ def test_minimum_items_guard_and_dry_run_state_ordering(tmp_path: Path, monkeypa
     out_dir = tmp_path / "output"
     brand_path = Path("config/brand.json")
 
-    monkeypatch.setattr(morning, "load_valid_tickers", lambda _c: valid)
+    monkeypatch.setattr(morning, "load_valid_tickers", lambda _c, **_kw: valid)
     monkeypatch.setattr(morning, "fetch_all_news", lambda _cl: (sample_raw, [{"source": "Vietstock", "status": "ok", "count": 6}]))
 
     def fake_render_png(_html: str, out_png: Path) -> Path:
@@ -271,3 +271,153 @@ def test_fetch_all_news_tolerates_failing_source(monkeypatch):
     assert len(items) == 1
     assert items[0]["title"] == "Dow Jones tăng 600 điểm"
     assert [s["status"] for s in status] == ["ok", "error", "error"]
+
+
+def test_extract_ticker_blocks_non_stock_phrases_and_delisted_codes(tmp_path: Path):
+    valid = {"ART", "SAM", "HPG", "CEO", "VEC", "MBB", "HCM", "POS", "VND", "SJC", "OIL"}
+
+    # Non-stock prefixes must be rejected both bare and with noisy FireAnt tags (including quoted, hyphenated, lowercase & step-6 fallback)
+    assert extract_ticker("Hiệp định ART: Củng cố niềm tin vào tương lai", [], valid) is None
+    assert extract_ticker("Hiệp định ART: Củng cố niềm tin vào tương lai", ["ART"], valid) is None
+    assert extract_ticker('Hiệp định "ART": Củng cố niềm tin vào tương lai', ["ART"], valid) is None
+    assert extract_ticker("Hiệp định ART-2026: Củng cố niềm tin vào tương lai", ["ART"], valid) is None
+    assert extract_ticker("Hiệp định art: Củng cố niềm tin vào tương lai", ["ART"], valid) is None
+    assert extract_ticker("Hiệp định ART về phát hành tín chỉ carbon", ["ART"], valid) is None
+    assert extract_ticker("Dự án SAM khởi công hạ tầng mới", ["SAM"], valid) is None
+    assert extract_ticker('Dự án "SAM" khởi công hạ tầng mới', ["SAM"], valid) is None
+    assert extract_ticker("Nghị định VEC về quản lý hành chính", ["VEC"], valid) is None
+    assert extract_ticker("Tập đoàn VEC ký hợp tác chiến lược", ["VEC"], valid) is None
+    assert extract_ticker("Người mua nhà TP. HCM tìm căn hộ", [], valid) is None
+    assert extract_ticker("Người mua nhà TP. HCM tìm căn hộ", ["HCM"], valid) is None
+    assert extract_ticker("Giải pháp thanh toán VNPAY-POS tăng trưởng", ["POS"], valid) is None
+    assert extract_ticker("SJC: Giá vàng miếng tăng mạnh hôm nay", [], valid) is None
+    assert extract_ticker("OIL: Giá dầu thế giới tăng 3%", [], valid) is None
+
+    # Legitimate stock contexts or explicit parenthesized/prefixed codes remain accepted
+    assert extract_ticker("Tập đoàn HPG chia cổ tức tiền mặt 10%", [], valid) == "HPG"
+    assert extract_ticker("Tập đoàn CEO (CEO) công bố tiến độ dự án", ["CEO"], valid) == "CEO"
+    assert extract_ticker("VND:Tăng vốn điều lệ không khoảng trắng", [], valid) == "VND"
+
+    # Offline loader excludes known delisted codes (e.g. FLC, ROS) and writes no cache files
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir(parents=True)
+    (cache_dir / "icb_mapping.json").write_text(
+        json.dumps({"mapping": {"MBB": "Ngân hàng", "FLC": "Bất động sản", "ROS": "Xây dựng"}}),
+        encoding="utf-8",
+    )
+    offline_tickers = morning.load_valid_tickers(cache_dir)
+    assert "MBB" in offline_tickers
+    assert "FLC" not in offline_tickers
+    assert "ROS" not in offline_tickers
+    assert sorted(p.name for p in cache_dir.iterdir()) == ["icb_mapping.json"]
+
+    # Online RAM-only fetch: success uses live list, error falls back to offline, neither writes to cache_dir
+    synthetic_rows = [{"code": f"{chr(65 + i // 676)}{chr(65 + (i // 26) % 26)}{chr(65 + i % 26)}"} for i in range(320)]
+    synthetic_rows.append({"code": "FLC"})
+
+    def ok_handler(_req: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"data": synthetic_rows})
+
+    with httpx.Client(transport=httpx.MockTransport(ok_handler)) as client:
+        online_tickers = morning.load_valid_tickers(cache_dir, client=client)
+    assert "AAA" in online_tickers
+    assert "FLC" not in online_tickers
+    assert not (cache_dir / "listed_tickers.json").exists()
+
+    def err_handler(_req: httpx.Request) -> httpx.Response:
+        return httpx.Response(503, text="down")
+
+    with httpx.Client(transport=httpx.MockTransport(err_handler)) as client:
+        fallback_tickers = morning.load_valid_tickers(cache_dir, client=client)
+    assert fallback_tickers == {"MBB"}
+    assert not (cache_dir / "listed_tickers.json").exists()
+
+
+def test_intl_macro_isolation_cosmetics_guard_topic_dedup_and_pr_filter():
+    as_of = datetime(2026, 12, 21, 7, 30, tzinfo=VN_TZ)
+    valid = {"PLX", "ACB", "SMC", "HPG", "MBB", "FPT", "NTC", "DVN", "SBM", "SAM", "IJC", "DCL", "VPS", "LPS"}
+
+    raw = [
+        _item("Chứng khoán Mỹ tăng mạnh, Dow Jones tăng 600 điểm", hint="intl", published_at="2026-12-20T08:00:00+07:00"),
+        # Foreign bond headline must stay in international even if tagged macro or intl
+        _item("Dự báo thế giới 2027: Đức phát hành lượng trái phiếu chính phủ kỷ lục", hint="intl", published_at="2026-12-20T19:00:00+07:00"),
+        _item("Trái phiếu Đức tăng lợi suất mạnh trong phiên cuối tuần", hint="macro", published_at="2026-12-20T18:00:00+07:00"),
+        # Two gold stories in intl -> max 1 gold item kept in section
+        _item("Vàng thế giới giảm hai tuần liên tiếp", hint="intl", source="Vietstock", published_at="2026-12-20T10:00:00+07:00"),
+        _item("Giá vàng thế giới đối mặt áp lực chốt lời cuối năm", hint="intl", source="CafeF", published_at="2026-12-20T09:00:00+07:00"),
+        # Bilateral VN-Germany story stays in domestic macro
+        _item("Xuất khẩu Việt Nam sang Đức tăng 31% trong năm 2026", hint="macro", published_at="2026-12-20T15:00:00+07:00"),
+        # "mỹ phẩm" / "thị trường mỹ phẩm" / local places / personal names / "doanh nghiệp Việt" must NOT leak into international
+        _item("Thị trường mỹ phẩm tăng trưởng 15% với chính sách thuế tiêu dùng mới", hint="macro", published_at="2026-12-20T14:00:00+07:00"),
+        _item("Dự án khu công nghiệp tại Mỹ Phước thu hút vốn FDI", hint="macro", published_at="2026-12-20T13:50:00+07:00"),
+        _item("Tăng trưởng tín dụng tại Đức Hòa nhờ đầu tư hạ tầng", hint="macro", published_at="2026-12-20T13:40:00+07:00"),
+        _item("Bầu Đức phát hành trái phiếu huy động vốn sản xuất nông nghiệp", hint="macro", published_at="2026-12-20T13:35:00+07:00"),
+        _item("Tăng cường chuẩn mực đạo đức nghề nghiệp và tín dụng ngân hàng trong nước", hint="macro", published_at="2026-12-20T13:30:00+07:00"),
+        _item("Từng có tàu mắc kẹt tại eo biển Hormuz, một doanh nghiệp Việt ước lãi lớn nhất 25 năm", hint="corp", published_at="2026-12-20T13:20:00+07:00"),
+        # PR award, bank advertorial, and tabloid gossip noise must be dropped
+        _item('Petrolimex (PLX) được vinh danh "Thương hiệu sáng tạo của năm" sau khi đổi mới nhận diện thương hiệu', hint="corp", published_at="2026-12-20T15:30:00+07:00"),
+        _item("Giải pháp tối ưu phí chuyển tiền và tỷ giá cho doanh nghiệp xuất nhập khẩu", hint="macro", published_at="2026-12-20T15:25:00+07:00"),
+        _item("Bịa tin gần 5.000 nhân viên nghỉ việc, đối tượng thua kiện bồi thường", hint="corp", tags=["HPG"], published_at="2026-12-20T15:20:00+07:00"),
+        # Corporate prefix deduplication + natural subject preservation + 10-item cap
+        _item("ACB: Bổ nhiệm lại ba Phó Tổng giám đốc", hint="corp", tags=["ACB"], source="FireAnt", published_at="2026-12-21T07:00:00+07:00"),
+        _item("MBB:Tăng vốn điều lệ qua phát hành cổ phiếu trả cổ tức", hint="corp", tags=["MBB"], published_at="2026-12-20T12:00:00+07:00"),
+        _item("SMC lần thứ hai kéo dài thời gian chào bán 36,8 triệu cổ phiếu cho cổ đông", hint="corp", published_at="2026-12-20T11:00:00+07:00"),
+        _item("HPG công bố lợi nhuận quý 4 tăng mạnh 28%", hint="corp", published_at="2026-12-20T10:50:00+07:00"),
+        _item("FPT ký hợp đồng chuyển đổi số trị giá 150 triệu USD", hint="corp", published_at="2026-12-20T10:40:00+07:00"),
+        _item("NTC có hơn 5.200 tỷ đồng doanh thu chờ ghi nhận", hint="corp", published_at="2026-12-20T10:30:00+07:00"),
+        _item("DVN chốt cổ tức tiền mặt tỷ lệ 10%", hint="corp", published_at="2026-12-20T10:20:00+07:00"),
+        _item("SBM chi hơn 135 tỷ đồng hoàn thành kế hoạch cổ tức", hint="corp", published_at="2026-12-20T10:10:00+07:00"),
+        _item("Một cá nhân mua 9,7 triệu cp, trở thành cổ đông lớn tại SAM", hint="corp", published_at="2026-12-20T10:00:00+07:00"),
+        _item("Becamex IJC dự kiến tăng sở hữu tại công ty liên kết", hint="corp", published_at="2026-12-20T09:50:00+07:00"),
+        _item("DCL dứt chuỗi giảm sàn sau phiên thanh khoản đột biến", hint="corp", published_at="2026-12-20T09:40:00+07:00"),
+        _item("Chứng khoán LPS công bố phương án sử dụng vốn IPO", hint="corp", published_at="2026-12-20T09:30:00+07:00"),
+    ]
+
+    brief = build_morning_brief(raw, as_of, valid)
+
+    intl_titles = [x["title"] for x in brief["international"]]
+    macro_titles = [x["title"] for x in brief["macro"]]
+    corp_tickers = [x["ticker"] for x in brief["corporate"]]
+
+    # Foreign stories stay in international, never leak to macro
+    assert any("Đức phát hành lượng trái phiếu" in t for t in intl_titles)
+    assert any("Trái phiếu Đức" in t for t in intl_titles)
+    assert not any("Đức phát hành lượng trái phiếu" in t or "Trái phiếu Đức" in t for t in macro_titles)
+
+    # Bilateral VN-Germany, "thị trường mỹ phẩm", local places ("Mỹ Phước", "Đức Hòa"), "Bầu Đức", "đạo đức", and "doanh nghiệp Việt" never leak to international
+    assert any("Xuất khẩu Việt Nam sang Đức" in t for t in macro_titles)
+    assert any("Thị trường mỹ phẩm" in t for t in macro_titles)
+    assert any("Mỹ Phước" in t for t in macro_titles)
+    assert any("Đức Hòa" in t for t in macro_titles)
+    assert not any(
+        any(tok in t for tok in ("mỹ phẩm", "Mỹ Phước", "Đức Hòa", "Bầu Đức", "đạo đức", "doanh nghiệp Việt"))
+        for t in intl_titles
+    )
+    assert not any("Giải pháp tối ưu phí" in t for t in (*intl_titles, *macro_titles))
+    assert not any("Bịa tin" in x["title"] for x in brief["corporate"])
+
+    # Max 1 gold story in international
+    assert sum(1 for t in intl_titles if "vàng" in t.lower()) == 1
+
+    # PR award filtered out, corporate capped at 10, routine HR (ACB) ranked behind 10 material items
+    assert "PLX" not in corp_tickers
+    assert len(brief["corporate"]) == 10
+    assert "ACB" not in corp_tickers
+
+    # Prefix dedup strips "TICKER:" while preserving natural subject "SMC lần thứ hai..."
+    by_tk = {x["ticker"]: x["display_body"] for x in brief["corporate"]}
+    assert by_tk["MBB"] == "Tăng vốn điều lệ qua phát hành cổ phiếu trả cổ tức"
+    assert by_tk["SMC"].startswith("SMC lần thứ hai")
+
+    # Rendered HTML hides source names, removes Google Fonts & old subheader, omits numbers/colon in corp rows
+    brand = json.loads(Path("config/brand.json").read_text(encoding="utf-8"))
+    html_out = render_morning_html(brief, brand)
+    for forbidden in ("(CafeF)", "(Vietstock)", "(FireAnt)", "Tổng hợp nguyên văn từ báo tài chính", "fonts.googleapis.com"):
+        assert forbidden not in html_out
+    assert "Điểm tin trước giờ giao dịch" in html_out
+    assert html_out.count('class="corp-row"') == 10
+    assert '<span class="ticker">MBB</span>' in html_out
+    assert '<span class="ticker">MBB:</span>' not in html_out
+    assert "/*" not in html_out
+    assert "<!--" not in html_out
+    assert "<script" not in html_out

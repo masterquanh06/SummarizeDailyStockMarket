@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ brand.brand_name }} — Phân tích Dòng tiền & Ngành {{ a.display_date }}</title>
+<style>
+:root {
+  --paper: #FAF8F5;
+  --surface: #F3EFE8;
+  --ink: #111827;
+  --muted: #57534E;
+  --rule: #D6D3CD;
+  --pos: #0F7A4A;
+  --neg: #C0392B;
+  --neu: #111827;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+  font-size: 14.5px;
+  line-height: 1.34;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+#report-card {
+  width: 1120px;
+  background: var(--paper);
+  padding: 20px 26px 18px;
+}
+.masthead {
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 9px 0 5px;
+  margin-bottom: 12px;
+}
+.masthead-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--rule);
+}
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #111827;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.brand-badge svg { display: block; }
+.brand-name {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  line-height: 1;
+}
+.report-title {
+  font-size: 17.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.masthead-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 4px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 14px;
+}
+.kpi-cell {
+  padding: 9px 14px;
+  border-right: 1px solid var(--rule);
+}
+.kpi-cell:first-child { padding-left: 0; }
+.kpi-cell:last-child { border-right: none; padding-right: 0; }
+.kpi-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.kpi-main {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.kpi-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.main-grid {
+  display: grid;
+  grid-template-columns: 500px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.panel-head {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding-bottom: 5px;
+  border-bottom: 1.5px solid var(--ink);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.panel-sub {
+  font-size: 12.5px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+table.sec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+table.sec-table th {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+  padding: 4px 4px;
+  text-align: right;
+}
+table.sec-table th:first-child { text-align: left; padding-left: 0; }
+table.sec-table td {
+  padding: 4.5px 4px;
+  border-bottom: 1px solid #E6E2DA;
+  font-size: 13.5px;
+  vertical-align: middle;
+}
+table.sec-table td:first-child { padding-left: 0; font-weight: 700; }
+.num-cell { text-align: right; white-space: nowrap; }
+.bar-wrap {
+  width: 130px;
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  height: 14px;
+}
+.bar-left { display: flex; justify-content: flex-end; height: 10px; }
+.bar-right { display: flex; justify-content: flex-start; height: 10px; }
+.bar-axis { width: 1px; height: 14px; background: #9CA3AF; }
+.bar-fill-pos { background: var(--pos); height: 10px; }
+.bar-fill-neg { background: var(--neg); height: 10px; }
+.vol-hot { font-weight: 700; color: var(--pos); }
+.fg-top-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.fg-col-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+table.hbar-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+table.hbar-table th {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+  padding: 3px 3px;
+  text-align: left;
+}
+table.hbar-table th.r, table.hbar-table td.r {
+  text-align: right;
+  white-space: nowrap;
+}
+table.hbar-table td {
+  padding: 4.5px 3px;
+  border-bottom: 1px solid #E6E2DA;
+  font-size: 13px;
+  vertical-align: middle;
+}
+table.hbar-table td:first-child { padding-left: 0; }
+table.hbar-table th:first-child { padding-left: 0; }
+table.hbar-table td:last-child, table.hbar-table th:last-child { padding-left: 7px; padding-right: 0; }
+.hbar-code {
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.hbar-track-cell {
+  width: 100%;
+  min-width: 56px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.hbar-track {
+  width: 100%;
+  height: 9px;
+  background: #ECE7DF;
+}
+.hbar-fill-pos {
+  height: 9px;
+  background: var(--pos);
+}
+.hbar-fill-neg {
+  height: 9px;
+  background: var(--neg);
+}
+.empty-cell {
+  color: var(--muted);
+  font-style: italic;
+  text-align: center;
+  padding: 8px 4px;
+}
+.fg-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+table.fg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+table.fg-table th {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+  padding: 3px 3px;
+  text-align: left;
+}
+table.fg-table th.r, table.fg-table td.r { text-align: right; white-space: nowrap; }
+table.fg-table td {
+  padding: 5px 3px;
+  border-bottom: 1px solid #E6E2DA;
+  font-size: 13px;
+  vertical-align: top;
+}
+table.fg-table td:first-child, table.fg-table th:first-child { padding-left: 0; }
+table.fg-table td:last-child, table.fg-table th:last-child { padding-right: 0; }
+.fg-tickers {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.38;
+  margin-top: 1px;
+}
+.tk-pair {
+  white-space: nowrap;
+}
+.pos { color: var(--pos); }
+.neg { color: var(--neg); }
+.neu { color: var(--neu); }
+.muted { color: var(--muted); }
+.footer {
+  margin-top: 12px;
+  border-top: 2px solid var(--ink);
+  padding-top: 8px;
+}
+.footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 16px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.footer-contact > div { white-space: nowrap; }
+.footer-disclaimer {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--muted);
+}
+</style>
+</head>
+<body>
+<div id="report-card">
+  <div class="masthead">
+    <div class="masthead-top">
+      <div class="brand-lockup">
+        <span class="brand-badge">
+          <svg viewBox="0 3 64 64" width="30" height="30" aria-hidden="true">
+            <defs>
+              <clipPath id="akira-a">
+                <polygon points="32,6 53,56 38.5,50.5 38.5,56 25.5,56 25.5,50.5 11,56"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#akira-a)">
+              <rect x="0" y="0" width="64" height="64" fill="#FFFFFF"/>
+              <polygon points="20,6 44,6 44,22 32,25 32,15.5 26,22 20,22" fill="#00B87C"/>
+              <line x1="18" y1="32" x2="44" y2="21" stroke="#111827" stroke-width="3.6"/>
+              <line x1="13" y1="43.5" x2="48" y2="29" stroke="#111827" stroke-width="3.6"/>
+              <line x1="16" y1="55.5" x2="52" y2="40.5" stroke="#111827" stroke-width="3.6"/>
+              <line x1="39.5" y1="45" x2="39.5" y2="57" stroke="#111827" stroke-width="2.6"/>
+            </g>
+          </svg>
+        </span>
+        <span class="brand-name">{{ brand.brand_name }}</span>
+      </div>
+      <div class="report-title">PHÂN TÍCH DÒNG TIỀN &amp; 19 NHÓM NGÀNH HOSE · {{ a.display_date }} ({{ a.as_of_time_vn }})</div>
+    </div>
+    <div class="masthead-sub">
+      <div>Tổng hợp diễn biến dòng tiền HOSE</div>
+      <div>Độ rộng: <strong class="pos">{{ a.breadth.advances }} tăng ({{ a.breadth.ceiling }} trần)</strong> · <strong class="neg">{{ a.breadth.declines }} giảm ({{ a.breadth.floor }} sàn)</strong> · {{ a.breadth.nochanges }} TC</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-cell">
+      <div class="kpi-label">VNINDEX</div>
+      <div class="kpi-main">{{ "{:,.2f}".format(a.vnindex.close) }}</div>
+      <div class="kpi-sub"><strong class="{% if a.vnindex.change > 0 %}pos{% elif a.vnindex.change < 0 %}neg{% else %}neu{% endif %}">{{ "{:+.2f}".format(a.vnindex.change) }}đ ({{ "{:+.2f}%".format(a.vnindex.pct_change) }})</strong></div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">VN30</div>
+      <div class="kpi-main">{{ "{:,.2f}".format(a.vn30.close) }}</div>
+      <div class="kpi-sub"><strong class="{% if a.vn30.change > 0 %}pos{% elif a.vn30.change < 0 %}neg{% else %}neu{% endif %}">{{ "{:+.2f}".format(a.vn30.change) }}đ ({{ "{:+.2f}%".format(a.vn30.pct_change) }})</strong></div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">GTGD Khớp lệnh HOSE</div>
+      <div class="kpi-main">{{ "{:,.1f}".format(a.hose_nm_value_bn) }} tỷ</div>
+      <div class="kpi-sub">
+        {% if a.liq_vs_prev_pct is not none %}<strong class="{% if a.liq_vs_prev_pct >= 0 %}pos{% else %}neg{% endif %}">{{ "{:+.1f}%".format(a.liq_vs_prev_pct) }}</strong> vs phiên trước{% endif %}{% if a.liq_vs_prev_pct is not none and a.liq_vs_avg5_pct is not none %} · {% endif %}{% if a.liq_vs_avg5_pct is not none %}<strong class="{% if a.liq_vs_avg5_pct >= 0 %}pos{% else %}neg{% endif %}">{{ "{:+.1f}%".format(a.liq_vs_avg5_pct) }}</strong> vs TB5N{% endif %}
+      </div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Khối ngoại HOSE</div>
+      <div class="kpi-main {% if a.foreign.net_val_bn > 0 %}pos{% elif a.foreign.net_val_bn < 0 %}neg{% else %}neu{% endif %}">{% if a.foreign.net_val_bn == 0 %}0.0{% else %}{{ "{:+.1f}".format(a.foreign.net_val_bn) }}{% endif %} tỷ</div>
+      <div class="kpi-sub">Mua {{ "{:,.1f}".format(a.foreign.buy_val_bn) }} tỷ · Bán {{ "{:,.1f}".format(a.foreign.sell_val_bn) }} tỷ</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div>
+      <div class="panel-head">
+        <span>Biến động 19 nhóm ngành ICB</span>
+        <span class="panel-sub">{{ a.sectors_summary.up }} tăng · {{ a.sectors_summary.down }} giảm</span>
+      </div>
+      <table class="sec-table">
+        <thead>
+          <tr>
+            <th>Nhóm ngành</th>
+            <th style="text-align:center;">% Biến động</th>
+            <th>1D %</th>
+            <th>GT khớp</th>
+            <th>KL/TB5N</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sector_rows %}
+          <tr>
+            <td>{{ s.sector }}</td>
+            <td>
+              <div class="bar-wrap">
+                <div class="bar-left">{% if s.pct_change < 0 %}<div class="bar-fill-neg" style="width:{{ s.bar_pct }}%;"></div>{% endif %}</div>
+                <div class="bar-axis"></div>
+                <div class="bar-right">{% if s.pct_change > 0 %}<div class="bar-fill-pos" style="width:{{ s.bar_pct }}%;"></div>{% endif %}</div>
+              </div>
+            </td>
+            <td class="num-cell {{ s.cls }}"><strong>{{ "{:+.2f}%".format(s.pct_change) }}</strong></td>
+            <td class="num-cell">{{ "{:,.0f}".format(s.matched_val_bn) }} tỷ</td>
+            <td class="num-cell {% if s.vol_hot %}vol-hot{% else %}muted{% endif %}">{% if s.vol_vs_5d is not none %}{{ "{:.2f}x".format(s.vol_vs_5d) }}{% else %}—{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <div class="panel-head">
+        <span>Top 8 khối ngoại mua / bán ròng</span>
+        <span class="panel-sub">Đơn vị: tỷ đồng</span>
+      </div>
+      <div class="fg-top-wrap">
+        <div>
+          <div class="fg-col-title pos">
+            <span>Mua ròng</span>
+            <span>{% if a.foreign.top_buy %}+{{ "{:,.1f}".format(a.foreign.top_buy_sum_bn) }} tỷ{% else %}0.0 tỷ{% endif %}</span>
+          </div>
+          <table class="hbar-table">
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Tỷ trọng</th>
+                <th class="r">Ròng</th>
+                <th class="r">1D %</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in a.foreign.top_buy %}
+              {% set p1 = item.pct_change | round(1) %}
+              <tr>
+                <td class="hbar-code">{{ item.code }}</td>
+                <td class="hbar-track-cell"><div class="hbar-track"><div class="hbar-fill-pos" style="width:{{ item.bar_pct }}%;"></div></div></td>
+                <td class="r pos"><strong>+{{ "{:,.1f}".format(item.net_bn) }}</strong></td>
+                <td class="r {% if p1 > 0 %}pos{% elif p1 < 0 %}neg{% else %}muted{% endif %}">{% if p1 == 0 %}0.0%{% else %}{{ "{:+.1f}%".format(p1) }}{% endif %}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="empty-cell">Không có dữ liệu</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="fg-col-title neg">
+            <span>Bán ròng</span>
+            <span>{% if a.foreign.top_sell %}-{{ "{:,.1f}".format(a.foreign.top_sell_sum_bn) }} tỷ{% else %}0.0 tỷ{% endif %}</span>
+          </div>
+          <table class="hbar-table">
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Tỷ trọng</th>
+                <th class="r">Ròng</th>
+                <th class="r">1D %</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in a.foreign.top_sell %}
+              {% set p1 = item.pct_change | round(1) %}
+              <tr>
+                <td class="hbar-code">{{ item.code }}</td>
+                <td class="hbar-track-cell"><div class="hbar-track"><div class="hbar-fill-neg" style="width:{{ item.bar_pct }}%;"></div></div></td>
+                <td class="r neg"><strong>{{ "{:,.1f}".format(item.net_bn) }}</strong></td>
+                <td class="r {% if p1 > 0 %}pos{% elif p1 < 0 %}neg{% else %}muted{% endif %}">{% if p1 == 0 %}0.0%{% else %}{{ "{:+.1f}%".format(p1) }}{% endif %}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="empty-cell">Không có dữ liệu</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-head" style="margin-top:6px;">
+        <span>Khối ngoại theo nhóm ngành</span>
+      </div>
+      <div class="fg-split">
+        <div>
+          <table class="fg-table">
+            <thead>
+              <tr><th class="pos">Top ngành mua ròng</th><th class="r">Ròng (tỷ)</th></tr>
+            </thead>
+            <tbody>
+              {% for s in fg_buy_sectors %}
+              <tr>
+                <td>
+                  <strong>{{ s.sector }}</strong>
+                  {% if s.fg_top_buy %}<span class="fg-tickers">{% for t in s.fg_top_buy %}<span class="tk-pair">{{ t.code }} (+{{ "{:.1f}".format(t.net_val_bn) }})</span>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+                </td>
+                <td class="r pos"><strong>+{{ "{:,.1f}".format(s.fg_net_val_bn) }}</strong></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="2" class="empty-cell">Không có dữ liệu</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <table class="fg-table">
+            <thead>
+              <tr><th class="neg">Top ngành bán ròng</th><th class="r">Ròng (tỷ)</th></tr>
+            </thead>
+            <tbody>
+              {% for s in fg_sell_sectors %}
+              <tr>
+                <td>
+                  <strong>{{ s.sector }}</strong>
+                  {% if s.fg_top_sell %}<span class="fg-tickers">{% for t in s.fg_top_sell %}<span class="tk-pair">{{ t.code }} ({{ "{:.1f}".format(t.net_val_bn) }})</span>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+                </td>
+                <td class="r neg"><strong>{{ "{:,.1f}".format(s.fg_net_val_bn) }}</strong></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="2" class="empty-cell">Không có dữ liệu</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-contact">
+      {% set facebook_url = (brand.facebook_url or '') | string | trim %}
+      <div><strong>Zalo / ĐT:</strong> {{ brand.phone_zalo }}</div>
+      <div><strong>Nhóm Zalo:</strong> {{ brand.zalo_group_url }}</div>
+      {% if facebook_url %}<div><strong>Facebook:</strong> {{ facebook_url }}</div>{% endif %}
+    </div>
+    <div class="footer-disclaimer">{{ brand.disclaimer }}</div>
+  </div>
+</div>
+</body>
+</html>

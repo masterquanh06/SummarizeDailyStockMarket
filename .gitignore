@@ -6,3 +6,5 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 .DS_Store
+.playwright-cli/
+state/bot_offset.json

@@ -8,6 +8,35 @@ import httpx
 
 TELEGRAM_PHOTO_CAPTION_LIMIT = 1024
 TELEGRAM_MESSAGE_LIMIT = 4096
+DOTENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+
+
+def _load_dotenv(path: Path = DOTENV_PATH) -> None:
+    if not path.is_file():
+        return
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if key.startswith("export "):
+            key = key[7:].strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+            value = value[1:-1]
+        if key:
+            os.environ.setdefault(key, value)
+
+
+def _resolve_credentials(bot_token: str | None, chat_id: str | None) -> tuple[str, str]:
+    if bot_token is None or chat_id is None:
+        _load_dotenv()
+    token = (bot_token if bot_token is not None else os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
+    target_chat = (chat_id if chat_id is not None else os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
+    if not token or not target_chat:
+        raise ValueError("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID environment variable")
+    return token, target_chat
 
 
 def _chunk_text(text: str, limit: int) -> list[str]:
@@ -79,10 +108,7 @@ def send_report_telegram(
     chat_id: str | None = None,
     client: httpx.Client | None = None,
 ) -> list[dict[str, Any]]:
-    token = bot_token if bot_token is not None else os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    target_chat = chat_id if chat_id is not None else os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not target_chat:
-        raise ValueError("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID environment variable")
+    token, target_chat = _resolve_credentials(bot_token, chat_id)
 
     photo_caption, extra_messages = split_telegram_payload(caption)
     base_url = f"https://api.telegram.org/bot{token}"
@@ -126,10 +152,7 @@ def send_text_telegram(
     chat_id: str | None = None,
     client: httpx.Client | None = None,
 ) -> list[dict[str, Any]]:
-    token = (bot_token if bot_token is not None else os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
-    target_chat = (chat_id if chat_id is not None else os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
-    if not token or not target_chat:
-        raise ValueError("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID environment variable")
+    token, target_chat = _resolve_credentials(bot_token, chat_id)
 
     chunks = _chunk_text(text, TELEGRAM_MESSAGE_LIMIT)
     if not chunks:
