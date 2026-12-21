@@ -117,3 +117,40 @@ def send_report_telegram(
         if own_client:
             http.close()
     return responses
+
+
+def send_text_telegram(
+    text: str,
+    *,
+    bot_token: str | None = None,
+    chat_id: str | None = None,
+    client: httpx.Client | None = None,
+) -> list[dict[str, Any]]:
+    token = (bot_token if bot_token is not None else os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
+    target_chat = (chat_id if chat_id is not None else os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
+    if not token or not target_chat:
+        raise ValueError("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID environment variable")
+
+    chunks = _chunk_text(text, TELEGRAM_MESSAGE_LIMIT)
+    if not chunks:
+        raise ValueError("Cannot send empty Telegram message")
+
+    base_url = f"https://api.telegram.org/bot{token}"
+    own_client = client is None
+    http = client or httpx.Client(timeout=30.0)
+    responses: list[dict[str, Any]] = []
+    try:
+        for msg in chunks:
+            resp = http.post(
+                f"{base_url}/sendMessage",
+                json={"chat_id": target_chat, "text": msg, "disable_web_page_preview": True},
+            )
+            resp.raise_for_status()
+            body = resp.json()
+            if not body.get("ok"):
+                raise RuntimeError(f"Telegram sendMessage failed: {body}")
+            responses.append(body)
+    finally:
+        if own_client:
+            http.close()
+    return responses

@@ -1,0 +1,83 @@
+name: AKIRA PARTNERS EOD Report
+
+on:
+  schedule:
+    - cron: '35 8 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (no Telegram send, no state update, no git push)'
+        type: boolean
+        default: false
+      force_run:
+        description: 'Force run even if already sent for the trading date'
+        type: boolean
+        default: false
+      target_date:
+        description: 'Optional specific trading date (YYYY-MM-DD)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: akira-eod-report
+  cancel-in-progress: false
+
+jobs:
+  eod-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Install Python dependencies and Chromium
+        run: |
+          uv sync --frozen
+          uv run playwright install --with-deps chromium
+
+      - name: Generate and send EOD report
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TARGET_DATE: ${{ inputs.target_date }}
+        run: |
+          ARGS=()
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          else
+            ARGS+=(--send-telegram)
+          fi
+          if [ "${{ inputs.force_run }}" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          TARGET_DATE="${TARGET_DATE#"${TARGET_DATE%%[![:space:]]*}"}"
+          TARGET_DATE="${TARGET_DATE%"${TARGET_DATE##*[![:space:]]}"}"
+          if [ -n "${TARGET_DATE}" ]; then
+            ARGS+=(--date "${TARGET_DATE}")
+          fi
+          uv run python -m src.main run "${ARGS[@]}"
+
+      - name: Commit and push updated EOD outputs
+        if: inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in docs data/cache output state/last_sent.json; do
+            if [ -e "$p" ]; then
+              git add "$p"
+            fi
+          done
+          if [ -n "$(git status --porcelain -- docs data/cache output state/last_sent.json)" ] && ! git diff --cached --quiet; then
+            git commit -m "chore(eod): update end-of-day report"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No changes to commit."
+          fi

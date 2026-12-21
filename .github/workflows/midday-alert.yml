@@ -1,0 +1,69 @@
+name: AKIRA PARTNERS Midday Alert
+
+on:
+  schedule:
+    - cron: '35 4 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (no Telegram send, no state update, no git push)'
+        type: boolean
+        default: false
+      force_run:
+        description: 'Force run even if already sent today'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: akira-midday-alert
+  cancel-in-progress: false
+
+jobs:
+  midday-alert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Fetch SSI midday snapshot and send alert
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          ARGS=()
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          else
+            ARGS+=(--send-telegram)
+          fi
+          if [ "${{ inputs.force_run }}" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          uv run python -m src.midday "${ARGS[@]}"
+
+      - name: Commit and push midday state
+        if: inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f state/last_midday_sent.json ]; then
+            git add state/last_midday_sent.json
+          fi
+          if [ -n "$(git status --porcelain -- state/last_midday_sent.json)" ] && ! git diff --cached --quiet; then
+            git commit -m "chore(midday): update midday alert state"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No changes to commit."
+          fi

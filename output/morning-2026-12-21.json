@@ -2,7 +2,7 @@
   "date": "2026-12-21",
   "display_date": "21/12/2026",
   "weekday_vi": "Thứ Hai",
-  "generated_at": "2026-12-21T06:32:17+07:00",
+  "generated_at": "2026-12-21T08:11:51+07:00",
   "window_hours": 72,
   "total_items": 24,
   "international": [
@@ -63,13 +63,29 @@
       "published_at": "2026-12-18T10:41:00+07:00"
     },
     {
-      "title": "Khối ngoại bán ròng 40.000 tỷ đồng sau nâng hạng, Chủ tịch FiinGroup tiết lộ một dòng tiền đang âm thầm chảy vào chứng khoán",
+      "title": "Xăng dầu tăng giá bào mòn ngân sách đô thị Mỹ",
       "source_name": "FireAnt",
-      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43219829",
-      "published_at": "2026-12-20T22:04:00+07:00"
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43220004",
+      "published_at": "2026-12-21T05:33:00+07:00"
     }
   ],
   "corporate": [
+    {
+      "ticker": "GMD",
+      "title": "GMD: Gemadept còn hơn 976 tỷ đồng chưa giải ngân từ đợt chào bán cổ phiếu năm 2024",
+      "display_body": "Gemadept còn hơn 976 tỷ đồng chưa giải ngân từ đợt chào bán cổ phiếu năm 2024",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43220092",
+      "published_at": "2026-12-21T07:06:00+07:00"
+    },
+    {
+      "ticker": "VIC",
+      "title": "Quá nhanh: Vingroup chỉ mất 1 năm để xây dựng hình hài sân vận động 135.000 chỗ lớn nhất thế giới, 40.000 tấn thép sắp được nâng lên mái",
+      "display_body": "Quá nhanh: Vingroup chỉ mất 1 năm để xây dựng hình hài sân vận động 135.000 chỗ lớn nhất thế giới, 40.000 tấn thép sắp được nâng lên mái",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43219955",
+      "published_at": "2026-12-21T00:02:00+07:00"
+    },
     {
       "ticker": "DCL",
       "title": "DCL dứt chuỗi giảm sàn",
@@ -101,22 +117,6 @@
       "source_name": "Vietstock",
       "source_url": "http://vietstock.vn/2026/12/nhom-chu-tich-kbc-dang-thanh-tam-du-thau-hai-du-an-hon-128-ngan-ty-tai-ho-ghenh-che-thai-nguyen-737-1525098.htm",
       "published_at": "2026-12-18T08:32:00+07:00"
-    },
-    {
-      "ticker": "SHS",
-      "title": "SHS được vinh danh tại Vietnam ESG Awards 2026: Tiên phong nâng cao chuẩn mực quản trị, thúc đẩy thị trường vốn",
-      "display_body": "SHS được vinh danh tại Vietnam ESG Awards 2026: Tiên phong nâng cao chuẩn mực quản trị, thúc đẩy thị trường vốn",
-      "source_name": "Vietstock",
-      "source_url": "http://vietstock.vn/2026/12/shs-duoc-vinh-danh-tai-vietnam-esg-awards-2026-tien-phong-nang-cao-chuan-muc-quan-tri-thuc-day-thi-truong-von-737-1525082.htm",
-      "published_at": "2026-12-18T08:02:00+07:00"
-    },
-    {
-      "ticker": "SHB",
-      "title": "Tài khoản thanh toán, sổ tiết kiệm bao nhiêu tiền thì được vào phòng chờ sân bay Vietcombank, Techcombank, VPBank, SHB?",
-      "display_body": "Tài khoản thanh toán, sổ tiết kiệm bao nhiêu tiền thì được vào phòng chờ sân bay Vietcombank, Techcombank, VPBank, SHB?",
-      "source_name": "FireAnt",
-      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43219841",
-      "published_at": "2026-12-20T22:15:00+07:00"
     },
     {
       "ticker": "PLX",
