@@ -1,0 +1,69 @@
+name: AKIRA PARTNERS Pre-Market Brief
+
+on:
+  schedule:
+    - cron: '30 0 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (no Telegram send, no git push)'
+        type: boolean
+        default: false
+      force_run:
+        description: 'Force run even if already sent today'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: akira-morning-brief
+  cancel-in-progress: false
+
+jobs:
+  morning-brief:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Install Python dependencies and Chromium
+        run: |
+          uv sync --frozen
+          uv run playwright install --with-deps chromium
+
+      - name: Generate and send morning brief
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="--dry-run"
+          else
+            ARGS="--send-telegram"
+          fi
+          if [ "${{ inputs.force_run }}" = "true" ]; then
+            ARGS="$ARGS --force"
+          fi
+          uv run python -m src.morning $ARGS
+
+      - name: Commit and push updated outputs
+        if: inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ state/last_morning_sent.json output/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(morning): update pre-market brief"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No changes to commit."
+          fi

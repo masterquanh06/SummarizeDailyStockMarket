@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-19",
+  "display_date": "19/12/2026",
+  "weekday_vi": "Thứ Bảy",
+  "generated_at": "2026-12-19T19:03:27+07:00",
+  "window_hours": 24,
+  "total_items": 21,
+  "international": [
+    {
+      "title": "Hormuz, Biển Đỏ và Biển Đen: Ba điểm nóng, một nỗi lo toàn cầu",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/hormuz-bien-do-va-bien-den-ba-diem-nong-mot-noi-lo-toan-cau-188261219081631555.chn",
+      "published_at": "2026-12-19T10:27:00+07:00"
+    },
+    {
+      "title": "Chứng khoán Mỹ tràn ngập sắc xanh, Dow Jones tăng 600 điểm",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/chung-khoan-my-tran-ngap-sac-xanh-dow-jones-tang-600-diem-773-1525555.htm",
+      "published_at": "2026-12-19T08:31:38+07:00"
+    },
+    {
+      "title": "Vàng thế giới giảm hai tuần liên tiếp",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/vang-the-gioi-giam-hai-tuan-lien-tiep-759-1525557.htm",
+      "published_at": "2026-12-19T08:37:47+07:00"
+    },
+    {
+      "title": "Giá dầu tăng hơn 5% trong tuần qua",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/gia-dau-tang-hon-5-trong-tuan-qua-34-1525556.htm",
+      "published_at": "2026-12-19T08:35:45+07:00"
+    },
+    {
+      "title": "Ông Trump 'hòa giải' 2 Bộ trưởng vì mâu thuẫn liên quan tới Nvidia",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/ong-trump-hoa-giai-2-bo-truong-vi-mau-thuan-lien-quan-toi-nvidia-188261219173427614.chn",
+      "published_at": "2026-12-19T18:06:00+07:00"
+    }
+  ],
+  "macro": [
+    {
+      "title": "Cục Hải quan lý giải đề xuất giảm mạnh ngưỡng miễn thuế hàng nhập khẩu giá trị nhỏ từ 1.000.000 đồng xuống 100.000 đồng",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/cuc-hai-quan-ly-giai-de-xuat-giam-manh-nguong-mien-thue-hang-nhap-khau-gia-tri-nho-tu-1000000-dong-xuong-100000-dong-188261219104232077.chn",
+      "published_at": "2026-12-19T10:42:00+07:00"
+    },
+    {
+      "title": "Thị trường chứng khoán Việt Nam sẽ thay đổi thế nào khi triển khai CCP trong năm 2027?",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43216886",
+      "published_at": "2026-12-19T14:06:00+07:00"
+    },
+    {
+      "title": "Thử thách cho dòng vốn chứng khoán từ dấu mốc nâng hạng",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43216835",
+      "published_at": "2026-12-19T13:45:00+07:00"
+    },
+    {
+      "title": "Tuần 14-18/12: Tỷ giá trung tâm lập đỉnh mới, USD ngân hàng và tự do trái chiều",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/tuan-14-1812-ty-gia-trung-tam-lap-dinh-moi-usd-ngan-hang-va-tu-do-trai-chieu-757-1525255.htm",
+      "published_at": "2026-12-18T20:32:00+07:00"
+    },
+    {
+      "title": "Lãi suất chứng chỉ tiền gửi tăng vọt",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/lai-suat-chung-chi-tien-gui-tang-vot-188261219174857395.chn",
+      "published_at": "2026-12-19T18:27:00+07:00"
+    }
+  ],
+  "corporate": [
+    {
+      "ticker": "MBB",
+      "title": "MBB: Huy động 1,875 tỷ USD vốn quốc tế trong hai năm",
+      "display_body": "Huy động 1,875 tỷ USD vốn quốc tế trong hai năm",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43216940",
+      "published_at": "2026-12-19T14:28:00+07:00"
+    },
+    {
+      "ticker": "SMC",
+      "title": "SMC: Lần thứ hai kéo dài thời gian chào bán 36,8 triệu cổ phiếu cho cổ đông",
+      "display_body": "Lần thứ hai kéo dài thời gian chào bán 36,8 triệu cổ phiếu cho cổ đông",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43216937",
+      "published_at": "2026-12-19T14:28:00+07:00"
+    },
+    {
+      "ticker": "KLB",
+      "title": "Chứng khoán tuần qua: Cổ phiếu KLB tiếp đà “thăng hoa”, DCL được “giải cứu”, PNJ quay đầu giảm sâu",
+      "display_body": "Chứng khoán tuần qua: Cổ phiếu KLB tiếp đà “thăng hoa”, DCL được “giải cứu”, PNJ quay đầu giảm sâu",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43216782",
+      "published_at": "2026-12-19T13:23:00+07:00"
+    },
+    {
+      "ticker": "NTC",
+      "title": "Nam Tân Uyên (NTC) có hơn 5.200 tỷ đồng doanh thu chờ ghi nhận, lợi nhuận năm 2027 dự báo tăng 23%",
+      "display_body": "Nam Tân Uyên (NTC) có hơn 5.200 tỷ đồng doanh thu chờ ghi nhận, lợi nhuận năm 2027 dự báo tăng 23%",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/nam-tan-uyen-ntc-co-hon-5200-ty-dong-doanh-thu-cho-ghi-nhan-loi-nhuan-nam-2027-du-bao-tang-23-188261219104744082.chn",
+      "published_at": "2026-12-19T18:49:00+07:00"
+    },
+    {
+      "ticker": "PNJ",
+      "title": "Giá vàng hôm nay 19/12 tại SJC, PNJ, Bảo Tín Mạnh Hải, Phú Quý và Mi Hồng…: Mất mốc đỉnh tuần",
+      "display_body": "Giá vàng hôm nay 19/12 tại SJC, PNJ, Bảo Tín Mạnh Hải, Phú Quý và Mi Hồng…: Mất mốc đỉnh tuần",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/gia-vang-hom-nay-19-12-tai-sjc-pnj-bao-tin-manh-hai-phu-quy-va-mi-hong-mat-moc-dinh-tuan-188261219105420495.chn",
+      "published_at": "2026-12-19T18:48:00+07:00"
+    },
+    {
+      "ticker": "SAM",
+      "title": "SAM Holdings đón cổ đông lớn mới",
+      "display_body": "SAM Holdings đón cổ đông lớn mới",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/sam-holdings-don-co-dong-lon-moi-188261219090622113.chn",
+      "published_at": "2026-12-19T10:11:00+07:00"
+    },
+    {
+      "ticker": "LPS",
+      "title": "Chứng khoán LPS đã giải ngân hơn gần 4.200 tỷ đồng vốn huy động từ đợt IPO",
+      "display_body": "Chứng khoán LPS đã giải ngân hơn gần 4.200 tỷ đồng vốn huy động từ đợt IPO",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/chung-khoan-lps-da-giai-ngan-hon-gan-4200-ty-dong-von-huy-dong-tu-dot-ipo-188261219090452823.chn",
+      "published_at": "2026-12-19T09:09:00+07:00"
+    },
+    {
+      "ticker": "DVN",
+      "title": "Lãi lớn, Vinapharm (DVN) chốt cổ tức 10%, hé lộ thù lao của Tổng Giám đốc",
+      "display_body": "Lãi lớn, Vinapharm (DVN) chốt cổ tức 10%, hé lộ thù lao của Tổng Giám đốc",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/lai-lon-vinapharm-dvn-chot-co-tuc-10-he-lo-thu-lao-cua-tong-giam-doc-188261219081820394.chn",
+      "published_at": "2026-12-19T08:18:00+07:00"
+    },
+    {
+      "ticker": "POM",
+      "title": "Pomina (POM) nhận thông báo thụ lý đơn yêu cầu phá sản từ chủ nợ",
+      "display_body": "Pomina (POM) nhận thông báo thụ lý đơn yêu cầu phá sản từ chủ nợ",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/pomina-pom-nhan-thong-bao-thu-ly-don-yeu-cau-pha-san-tu-chu-no-188261218225225096.chn",
+      "published_at": "2026-12-19T00:03:00+07:00"
+    },
+    {
+      "ticker": "BAF",
+      "title": "Phát triển chuỗi khép kín từ chăn nuôi đến siêu thị, BAF được dự báo lãi tăng gần 250% trong năm 2027",
+      "display_body": "Phát triển chuỗi khép kín từ chăn nuôi đến siêu thị, BAF được dự báo lãi tăng gần 250% trong năm 2027",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/phat-trien-chuoi-khep-kin-tu-chan-nuoi-den-sieu-thi-baf-duoc-du-bao-lai-tang-gan-250-trong-nam-2027-188261218155441435.chn",
+      "published_at": "2026-12-18T22:48:00+07:00"
+    },
+    {
+      "ticker": "BSR",
+      "title": "Tổng giám đốc Vin Oil & Gas bác tin đồn mua cổ phần BSR",
+      "display_body": "Tổng giám đốc Vin Oil & Gas bác tin đồn mua cổ phần BSR",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/tong-giam-doc-vin-oil-gas-bac-tin-don-mua-co-phan-bsr-188261218202201525.chn",
+      "published_at": "2026-12-18T20:21:00+07:00"
+    }
+  ],
+  "feeds_status": [
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/773/the-gioi/tai-chinh-quoc-te.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/772/the-gioi/chung-khoan-the-gioi.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/759/hang-hoa/vang-va-kim-loai-quy.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/761/kinh-te/vi-mo.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/757/tai-chinh/ngan-hang.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/3358/chung-khoan/etf-va-cac-quy.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/830/chung-khoan/co-phieu.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/737/doanh-nghiep/hoat-dong-kinh-doanh.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/738/doanh-nghiep/co-tuc.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/739/doanh-nghiep/giao-dich-noi-bo.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/tai-chinh-quoc-te.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/vi-mo-dau-tu.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/tai-chinh-ngan-hang.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/thi-truong-chung-khoan.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/doanh-nghiep.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "FireAnt",
+      "url": "https://fireant.vn/bai-viet",
+      "status": "ok",
+      "count": 20
+    }
+  ]
+}
