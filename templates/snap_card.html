@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ brand.brand_name }} — Phân tích Tin tức</title>
+<style>
+:root {
+  --paper: #FAF8F5;
+  --ink: #111827;
+  --muted: #57534E;
+  --rule: #D6D3CD;
+  --pos: #0F7A4A;
+  --neg: #C0392B;
+  --neu: #111827;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+  font-size: 17.5px;
+  line-height: 1.46;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+#report-card {
+  width: 1080px;
+  background: var(--paper);
+  padding: 24px 34px 20px;
+}
+.masthead {
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 0 5px;
+}
+.masthead-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #111827;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.brand-badge svg { display: block; }
+.brand-name {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  line-height: 1;
+}
+.report-title {
+  font-size: 17.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  text-transform: uppercase;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.masthead-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-top: 5px;
+  font-size: 14.5px;
+  line-height: 1.28;
+}
+.sub-left { color: var(--muted); }
+.sub-right {
+  font-weight: 700;
+  color: var(--ink);
+  text-align: right;
+}
+.headline-block {
+  padding: 16px 0 13px;
+  border-bottom: 1px solid var(--rule);
+}
+.article-title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+}
+.ticker-line {
+  margin-top: 7px;
+  font-size: 15.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ticker-line strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.chart-section {
+  padding: 13px 0 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.chart-title {
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.chart-unit {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-cell {
+  padding: 7px 12px;
+  border-right: 1px solid var(--rule);
+}
+.kpi-cell:first-child { padding-left: 0; }
+.kpi-cell:last-child { border-right: none; padding-right: 0; }
+.kpi-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.kpi-val {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--ink);
+}
+.kpi-sub {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.chart-svg-wrap {
+  width: 100%;
+}
+.chart-svg-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.chart-legend {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 18px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-line-price {
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  background: var(--ink);
+}
+.legend-line-ma20 {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2px dashed var(--pos);
+}
+.section-block {
+  padding: 13px 0 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.section-block:last-of-type {
+  border-bottom: none;
+}
+.section-heading {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.bullet-list {
+  list-style: none;
+}
+.bullet-list li {
+  position: relative;
+  padding-left: 16px;
+  margin-top: 6px;
+  font-size: 17.5px;
+  line-height: 1.48;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.bullet-list li:first-child {
+  margin-top: 0;
+}
+.bullet-list li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+.pos { color: var(--pos); }
+.neg { color: var(--neg); }
+.neu { color: var(--neu); }
+.muted { color: var(--muted); }
+.footer {
+  margin-top: 4px;
+  border-top: 2px solid var(--ink);
+  padding-top: 9px;
+}
+.footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 16px;
+  font-size: 14.5px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.footer-contact > div { white-space: nowrap; }
+.footer-contact strong { font-weight: 700; color: var(--ink); }
+.footer-disclaimer {
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--muted);
+  line-height: 1.38;
+}
+</style>
+</head>
+<body>
+<div id="report-card">
+  <div class="masthead">
+    <div class="masthead-top">
+      <div class="brand-lockup">
+        <span class="brand-badge">
+          <svg viewBox="0 3 64 64" width="30" height="30" aria-hidden="true">
+            <defs>
+              <clipPath id="akira-a">
+                <polygon points="32,6 53,56 38.5,50.5 38.5,56 25.5,56 25.5,50.5 11,56"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#akira-a)">
+              <rect x="0" y="0" width="64" height="64" fill="#FFFFFF"/>
+              <polygon points="20,6 44,6 44,22 32,25 32,15.5 26,22 20,22" fill="#00B87C"/>
+              <line x1="18" y1="32" x2="44" y2="21" stroke="#111827" stroke-width="3.6"/>
+              <line x1="13" y1="43.5" x2="48" y2="29" stroke="#111827" stroke-width="3.6"/>
+              <line x1="16" y1="55.5" x2="52" y2="40.5" stroke="#111827" stroke-width="3.6"/>
+              <line x1="39.5" y1="45" x2="39.5" y2="57" stroke="#111827" stroke-width="2.6"/>
+            </g>
+          </svg>
+        </span>
+        <span class="brand-name">{{ brand.brand_name }}</span>
+      </div>
+      <div class="report-title">PHÂN TÍCH TIN TỨC · {{ a.category | upper }}</div>
+    </div>
+    <div class="masthead-sub">
+      <div class="sub-left">{{ a.source_name }}{% if pub_display %} · {{ pub_display }}{% endif %}</div>
+      <div class="sub-right {{ tag_cls }}">{{ structured.headline_tag }}</div>
+    </div>
+  </div>
+
+  <div class="headline-block">
+    <h1 class="article-title">{{ a.title }}</h1>
+    {% if ticker_summary_parts %}
+    <div class="ticker-line">
+      Mã liên quan:
+      {% for item in ticker_summary_parts %}<strong>{{ item.code }}</strong>{% if item.sector %} ({{ item.sector }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if chart %}
+  <div class="chart-section">
+    <div class="chart-header">
+      <div class="chart-title">{{ chart.code }} — {{ chart.chart_title }}</div>
+      <div class="chart-unit">Đơn vị giá: nghìn đồng (giá điều chỉnh)</div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <div class="kpi-label">Giá gần nhất</div>
+        <div class="kpi-val">{{ "{:,.2f}".format(chart.close) }}</div>
+        <div class="kpi-sub"><strong class="{% if chart.pct_change > 0 %}pos{% elif chart.pct_change < 0 %}neg{% else %}neu{% endif %}">{% if chart.pct_change == 0 %}0.00%{% else %}{{ "{:+.2f}%".format(chart.pct_change) }}{% endif %}</strong> · {{ chart.latest_display_date }}</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">So với MA20</div>
+        {% if chart.ma20 is not none %}
+        <div class="kpi-val {% if chart.pct_vs_ma20 > 0 %}pos{% elif chart.pct_vs_ma20 < 0 %}neg{% else %}neu{% endif %}">{% if chart.pct_vs_ma20 == 0 %}0.00%{% else %}{{ "{:+.2f}%".format(chart.pct_vs_ma20) }}{% endif %}</div>
+        <div class="kpi-sub">MA20: {{ "{:,.2f}".format(chart.ma20) }} nghìn đ</div>
+        {% else %}
+        <div class="kpi-val muted">—</div>
+        <div class="kpi-sub">Chưa đủ 20 phiên</div>
+        {% endif %}
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Vị thế 3 tháng</div>
+        <div class="kpi-val">{{ "{:.0f}%".format(chart.pos_3m_pct) }} biên</div>
+        <div class="kpi-sub">Đỉnh {{ "{:,.2f}".format(chart.high_3m) }} ({{ "{:+.1f}%".format(chart.pct_from_high_3m) }}) · Đáy {{ "{:,.2f}".format(chart.low_3m) }}</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Thanh khoản phiên</div>
+        <div class="kpi-val">{{ "{:,.1f}".format(chart.nm_value_bn) }} tỷ</div>
+        <div class="kpi-sub">{% if chart.vol_vs_avg20 is not none %}KL {{ "{:.2f}x".format(chart.vol_vs_avg20) }} TB20{% else %}Khớp lệnh HOSE{% endif %}</div>
+      </div>
+    </div>
+    <div class="chart-svg-wrap">
+      <svg viewBox="0 0 1012 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Biểu đồ giá {{ chart.code }}">
+        {% for yt in chart.y_ticks %}
+        <line x1="64" y1="{{ yt.y }}" x2="996" y2="{{ yt.y }}" stroke="#E5E1D9" stroke-width="1"/>
+        <text x="56" y="{{ yt.y + 4 }}" text-anchor="end" font-size="12" fill="#57534E" font-family="Times New Roman, Liberation Serif, Georgia, serif">{{ yt.label }}</text>
+        {% endfor %}
+        <line x1="64" y1="186" x2="996" y2="186" stroke="#C7C2B8" stroke-width="1"/>
+        {% if chart.has_ma20 %}
+        <polyline fill="none" stroke="#0F7A4A" stroke-width="1.8" stroke-dasharray="5 4" points="{{ chart.ma20_points }}"/>
+        {% endif %}
+        <polyline fill="none" stroke="#111827" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="{{ chart.price_points }}"/>
+        <circle cx="{{ chart.last_x }}" cy="{{ chart.last_y }}" r="4" fill="{{ chart.last_dot_color }}"/>
+        {% for xt in chart.x_ticks %}
+        <text x="{{ xt.x }}" y="208" text-anchor="{{ xt.anchor }}" font-size="12" fill="#57534E" font-family="Times New Roman, Liberation Serif, Georgia, serif">{{ xt.label }}</text>
+        {% endfor %}
+      </svg>
+    </div>
+    <div class="chart-legend">
+      <span class="legend-item"><span class="legend-line-price"></span>Giá đóng cửa điều chỉnh ({{ chart.session_count }} phiên)</span>
+      {% if chart.has_ma20 %}<span class="legend-item"><span class="legend-line-ma20"></span>Đường trung bình MA20</span>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="section-block">
+    <div class="section-heading">{% if chart %}I. Điểm chính &amp; số liệu gốc{% else %}I. Số liệu cốt lõi từ bài{% endif %}</div>
+    <ul class="bullet-list">
+      {% for pt in structured.key_points %}
+      <li>{{ pt }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="section-block">
+    <div class="section-heading">{% if chart %}II. Tác động thị trường · Ngành &amp; mã liên quan{% else %}II. Nhận định tác động · Nhóm ngành liên quan{% endif %}</div>
+    <ul class="bullet-list">
+      {% for imp in structured.market_impact %}
+      <li>{{ imp }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="section-block">
+    <div class="section-heading">III. Điểm cần theo dõi tiếp</div>
+    <ul class="bullet-list">
+      {% for wt in structured.watch_next %}
+      <li>{{ wt }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="footer">
+    <div class="footer-contact">
+      {% set facebook_url = (brand.facebook_url or '') | string | trim %}
+      <div><strong>Zalo / ĐT:</strong> {{ brand.phone_zalo }}</div>
+      <div><strong>Nhóm Zalo:</strong> {{ brand.zalo_group_url }}</div>
+      {% if facebook_url %}<div><strong>Facebook:</strong> {{ facebook_url }}</div>{% endif %}
+    </div>
+    <div class="footer-disclaimer">{{ brand.disclaimer }}</div>
+  </div>
+</div>
+</body>
+</html>

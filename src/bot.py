@@ -33,8 +33,10 @@ from src.morning import cmd_morning, load_custom_news, load_last_morning_date
 from src.news_url import (
     UrlSafetyError,
     analyze_article,
+    build_snap_caption,
     fetch_article,
     format_url_analysis_message,
+    render_snap_card_png,
     save_custom_news_item,
 )
 from src.telegram import _resolve_credentials, send_report_telegram, send_text_telegram
@@ -55,7 +57,7 @@ BOT_COMMANDS: list[dict[str, str]] = [
     {"command": "eod", "description": "Xuất báo cáo tổng hợp cuối phiên HOSE"},
     {"command": "news", "description": "Phân tích nhanh số liệu từ 1 link bài báo"},
     {"command": "addnews", "description": "Phân tích & ghim link vào bản tin sáng"},
-    {"command": "snap", "description": "Chụp ảnh web/chart bằng playwright-cli + tóm tắt"},
+    {"command": "snap", "description": "Xuất thẻ ảnh phân tích AKIRA PARTNERS từ 1 link bài báo"},
     {"command": "status", "description": "Kiểm tra trạng thái bot và dữ liệu"},
     {"command": "help", "description": "Xem hướng dẫn các lệnh"},
 ]
@@ -106,11 +108,11 @@ def build_help_message(brand: dict[str, Any] | None = None) -> str:
             f"{brand_name} | DANH SÁCH LỆNH BOT TELEGRAM",
             "• /morning — Gửi bản tin trước phiên sáng ngay lập tức",
             "• /midday — Gửi tóm tắt 5 dòng hết phiên sáng (SSI live)",
-            "• /chart [live|eod|YYYY-MM-DD] — Xuất biểu đồ 19 ngành ICB + Treemap khối ngoại & nhận định",
+            "• /chart [live|eod|YYYY-MM-DD] — Xuất biểu đồ 19 ngành ICB + Top 8 khối ngoại mua/bán ròng & nhận định",
             "• /eod — Xuất ảnh & caption tổng hợp cuối phiên HOSE",
             "• /news <url> (hoặc dán thẳng link bài báo) — Trích số liệu gốc, mã CP & đánh giá nhanh",
             "• /addnews <url> — Phân tích & ghim tin vào bản tin sáng hôm sau",
-            "• /snap <url> — Mở trang bằng playwright-cli, chụp ảnh + tóm tắt",
+            "• /snap <url> — Bóc bài báo, xuất thẻ ảnh phân tích AKIRA PARTNERS (+ biểu đồ 60 phiên nếu có mã HOSE)",
             "• /status — Kiểm tra trạng thái gửi gần nhất & dữ liệu cache",
         ]
     )
@@ -236,20 +238,18 @@ def handle_command(
             return "missing_url"
         try:
             if action == "snap":
-                send_text_fn(f"Đang mở trang bằng playwright-cli và chụp ảnh: {url}")
+                send_text_fn(f"Đang phân tích bài viết và dựng thẻ ảnh: {url}")
                 with tempfile.TemporaryDirectory(prefix="botsnap_") as tmpdir:
-                    shot_path = Path(tmpdir) / "page-snap.png"
-                    article = fetch_article(url, screenshot_path=shot_path)
-                    analysis = analyze_article(article)
-                    msg = format_url_analysis_message(analysis, brand)
-                    if shot_path.exists():
-                        send_photo_fn(shot_path, msg)
-                    else:
-                        send_text_fn(msg)
+                    card_path = Path(tmpdir) / "snap-card.png"
+                    article = fetch_article(url)
+                    analysis = analyze_article(article, use_llm=True)
+                    render_snap_card_png(analysis, brand, card_path)
+                    caption = build_snap_caption(analysis, brand)
+                    send_photo_fn(card_path, caption)
                 return "sent_snap"
 
             article = fetch_article(url)
-            analysis = analyze_article(article)
+            analysis = analyze_article(article, use_llm=False)
             msg = format_url_analysis_message(analysis, brand)
             if action == "addnews":
                 save_custom_news_item(analysis)
@@ -325,6 +325,7 @@ def poll_once(
             http.close()
 
     next_offset = offset
+    allowed_ids = {cid.strip() for cid in allowed_chat_id.split(",") if cid.strip()}
     handled = 0
     now_ts = time.time()
     for upd in updates:
@@ -335,7 +336,7 @@ def poll_once(
         text = msg.get("text") or msg.get("caption") or ""
         msg_date = int(msg.get("date") or 0)
 
-        if chat_id != allowed_chat_id:
+        if chat_id not in allowed_ids:
             print(f"[bot][ignore] unauthorized chat_id={chat_id}")
             continue
         if max_age_seconds > 0 and msg_date > 0 and (now_ts - msg_date) > max_age_seconds:
@@ -350,13 +351,18 @@ def poll_once(
             handled += 1
             continue
         try:
-            res = handle_command(action, arg)
+            res = handle_command(
+                action,
+                arg,
+                send_text_fn=lambda t, _cid=chat_id: send_text_telegram(t, chat_id=_cid),
+                send_photo_fn=lambda p, c, _cid=chat_id: send_report_telegram(p, c, chat_id=_cid),
+            )
             print(f"[bot][done] update_id={uid} result={res}")
             handled += 1
         except Exception as exc:
             print(f"[bot][error] update_id={uid} action={action}: {exc}", file=sys.stderr)
             try:
-                send_text_telegram(f"Lỗi khi xử lý /{action}: {exc}")
+                send_text_telegram(f"Lỗi khi xử lý /{action}: {exc}", chat_id=chat_id)
             except Exception:
                 pass
 

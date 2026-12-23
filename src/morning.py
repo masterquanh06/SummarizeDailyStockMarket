@@ -6,12 +6,14 @@ import email.utils
 import gzip
 import html
 import json
+import math
 import re
 import shutil
 import sys
 import time
 import unicodedata
 import xml.etree.ElementTree as ET
+import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -34,9 +36,11 @@ OUTPUT_DIR = PROJECT_ROOT / "output"
 VN_TZ = timezone(timedelta(hours=7))
 DEFAULT_BACKOFF = (2.0, 5.0, 10.0)
 MIN_TOTAL_ITEMS = 5
-MAX_INTL_ITEMS = 5
-MAX_MACRO_ITEMS = 5
-MAX_CORP_ITEMS = 10
+MAX_INTL_ITEMS = 6
+MAX_MACRO_ITEMS = 6
+MAX_CORP_ITEMS = 15
+CORP_MIN_SCORE = 2
+CORP_FALLBACK_MAX = 10
 
 VNDIRECT_LISTED_STOCKS_URL = "https://api-finfo.vndirect.com.vn/v4/stocks"
 KNOWN_DELISTED_TICKERS = frozenset(
@@ -114,6 +118,54 @@ STOCK_CONTEXT_KEYWORDS = (
     "niêm yết", "hđqt", "đhđcđ", "giao dịch nội bộ", "thâu tóm", "sở hữu",
 )
 
+# Brand-name aliases locked before tags/3-letter regex to prevent collisions (e.g. "Chứng khoán VPS" -> VCK, not VPS).
+COMPANY_ALIAS_TO_TICKER: dict[str, str] = {
+    "chứng khoán vps": "VCK",
+    "ctck vps": "VCK",
+    "ck vps": "VCK",
+    "vps securities": "VCK",
+    "vipesco": "VPS",
+    "thuốc sát trùng việt nam": "VPS",
+    "chứng khoán kỹ thương": "TCX",
+    "ctck kỹ thương": "TCX",
+    "tcbs": "TCX",
+    "chứng khoán vpbank": "VPX",
+    "ctck vpbank": "VPX",
+    "vpbanks": "VPX",
+    "chứng khoán lpbank": "LPS",
+    "ctck lpbank": "LPS",
+    "lpbs": "LPS",
+    "vietcombank": "VCB",
+    "vinhomes": "VHM",
+    "vietjet": "VJC",
+    "viglacera": "VGC",
+    "gemadept": "GMD",
+    "hdbank": "HDB",
+    "vietinbank": "CTG",
+    "techcombank": "TCB",
+    "hagl agrico": "HNG",
+    "hagl": "HAG",
+    "hoàng anh gia lai": "HAG",
+    "vinamilk": "VNM",
+    "dic corp": "DIG",
+}
+BROKER_ALIAS_TICKERS = frozenset({"VCK", "TCX", "VPX", "LPS"})
+_COMPANY_ALIAS_PATTERNS: tuple[tuple[str, str, re.Pattern[str]], ...] = tuple(
+    (alias, ticker, re.compile(rf"(?<!\w){re.escape(alias)}(?!\w)"))
+    for alias, ticker in COMPANY_ALIAS_TO_TICKER.items()
+)
+_ALIAS_ORG_PREFIX = r"(?:công\s+ty\s+(?:cổ\s+phần\s+|cp\s+)?|ctcp\s+|(?:ct)?ck\s+)?"
+ALIAS_TRAILING_CITATION_RE = re.compile(rf"[-–—|]\s*{_ALIAS_ORG_PREFIX}$")
+ALIAS_PAREN_CITATION_RE = re.compile(rf"\(\s*{_ALIAS_ORG_PREFIX}$")
+ALIAS_TRAILING_TICKER_RE = re.compile(r"^\s*\([a-z]{3}\)")
+ALIAS_ATTRIBUTION_PREFIX_RE = re.compile(
+    rf"(?:(?<!\w)theo(?:(?:\s+(?:báo cáo|đánh giá|nhận định|dự báo|ước tính|phân tích|nghiên cứu|chiến lược)){{1,2}}(?:\s+(?:của|từ))?)?|"
+    rf"(?<!\w)nguồn\s*:|(?:^|[-–—|(,]\s*)nguồn)\s+{_ALIAS_ORG_PREFIX}$"
+)
+ALIAS_BROKER_RECO_AFTER_RE = re.compile(
+    r"^(?:\s*[-–—:]\s*|\s+)(?:(?:nâng|hạ|giữ)\s+)?khuyến\s+nghị(?!\w)"
+)
+
 NOISE_PATTERNS = (
     "giả danh", "lừa đảo", "đường dây", "tử vong", "án mạng", "truy tố", "bắt giữ",
     "động đất", "hiện tượng lạ", "bầu trời", "hoa hậu", "ca sĩ", "diễn viên", "showbiz",
@@ -126,7 +178,33 @@ NOISE_PATTERNS = (
     "giải thưởng uy tín", "đổi mới nhận diện thương hiệu", "tin dùng việt nam",
     "giá vàng miếng, vàng nhẫn", "giá vàng 9999", "bao nhiêu 1 chỉ", "có nên mua vào?",
     "giải pháp tối ưu phí", "ưu đãi phí", "gói vay ưu đãi", "mở thẻ tín dụng",
+    "dòng thẻ tín dụng", "ra mắt thẻ tín dụng",
     "hoàn tiền lên đến", "chương trình khuyến mãi", "bịa tin",
+    "quà công nghệ", "quà tặng hấp dẫn", "trúng thưởng", "tri ân khách hàng",
+    # Awards / PR
+    "đạt giải", "giành giải", "giải nhất", "giải nhì", "giải ba",
+    "cuộc thi", "lễ trao giải", "chuyển đổi số ngành",
+    # Multi-part / generic commentary
+    "(kỳ 1)", "(kỳ 2)", "(kỳ 3)", "(kỳ cuối)", "kỳ 1:", "kỳ 2:",
+    "nhịp đập thị trường", "theo dấu dòng tiền", "top cổ phiếu đáng chú ý",
+    "góc nhìn chuyên gia", "lạc quan về triển vọng",
+    # Hidden-ticker clickbait (unanchored safe phrases)
+    "cổ phiếu này", "doanh nghiệp này", "mã này",
+)
+
+MULTIPART_NOISE_RE = re.compile(
+    r"(?:\(\s*kỳ\s+(?:\d+|cuối)\s*\)|(?<!\w)kỳ\s+(?:\d+|cuối)\s*:)",
+    re.IGNORECASE,
+)
+
+# Anchored clickbait ("một ...") blocks head-of-title unconditionally, or mid-title only when no explicit ticker is present.
+CLICKBAIT_HEAD_RE = re.compile(
+    r"^\s*[\"'«“‘]?một\s+[\"'«“‘]?(?:cổ phiếu|doanh nghiệp|ngân hàng|đại gia)(?!\w)",
+    re.IGNORECASE,
+)
+CLICKBAIT_ANY_RE = re.compile(
+    r"(?<!\w)một\s+[\"'«“‘]?(?:cổ phiếu|doanh nghiệp|ngân hàng|đại gia)(?!\w)",
+    re.IGNORECASE,
 )
 
 FOREIGN_CONTEXT_KEYWORDS = (
@@ -158,13 +236,23 @@ DOMESTIC_VN_KEYWORDS = (
 )
 
 CORP_MATERIAL_KEYWORDS = (
-    "cổ tức", "lợi nhuận", "báo lãi", "báo lỗ", "lãi lớn", "lãi ròng", "lỗ ròng",
-    "doanh thu", "kế hoạch", "chào bán", "phát hành", "tăng vốn", "ipo", "m&a",
-    "thâu tóm", "sáp nhập", "thoái vốn", "tăng sở hữu", "cổ đông lớn", "trúng thầu",
-    "khởi công", "giảm sàn", "tăng trần", "khởi tố", "phá sản", "hủy niêm yết",
-    "xử phạt", "đặt cọc", "đầu tư", "hợp đồng", "chuyển đổi số", "huy động",
+    "trái phiếu", "phát hành", "tăng vốn", "chào bán", "huy động", "ipo",
+    "kết quả kinh doanh", "kqkd", "lợi nhuận", "doanh thu", "báo lãi", "báo lỗ",
+    "lãi lớn", "lãi ròng", "lỗ ròng", "ước lãi", "ước lỗ", "kế hoạch",
+    "cổ tức",
+    "giao dịch lãnh đạo", "giao dịch nội bộ", "đăng ký mua", "đăng ký bán",
+    "đã mua", "đã bán", "vừa mua", "vừa bán", "mua vào", "bán ra",
+    "quyền mua", "cổ đông lớn", "tăng sở hữu", "thoái vốn",
+    "m&a", "thâu tóm", "sáp nhập", "trúng thầu", "dự án", "khởi công",
+    "góp vốn", "lập ngân hàng", "hợp đồng",
+    "giảm sàn", "tăng trần", "khởi tố", "phá sản", "hủy niêm yết", "xử phạt",
 )
 CORP_ROUTINE_HR_KEYWORDS = ("bổ nhiệm", "miễn nhiệm", "từ nhiệm", "thay đổi nhân sự")
+# Do not place \b after '%' because '%' is non-word and would fail on "15%" / "18,5%".
+CORP_NUMBER_RE = re.compile(
+    r"(?<![A-Za-zÀ-ỹ])\d(?:[\d.,]*\d)?\s*(?:%|(?:(?:ngàn|nghìn)\s+)?t[ỷỉ](?!\w)|triệu(?!\w)|usd(?!\w))",
+    re.IGNORECASE,
+)
 
 INTL_KEYWORDS = (
     "fed", "fomc", "ecb", "boj", "pboc", "dow jones", "s&p 500", "nasdaq", "phố wall",
@@ -177,14 +265,51 @@ INTL_KEYWORDS = (
     "imf", "adb", "world bank", "ngân hàng trung ương", "kinh tế thế giới", "toàn cầu",
 )
 
+MACRO_BLOCKLIST_KEYWORDS = (
+    "vn-index", "vnindex", "vn index", "nhịp đập", "khối ngoại", "tự doanh",
+    "bluechips", "bluechip", "large cap", "large-cap", "quỹ veil", "veil",
+    "cổ phiếu", "thanh khoản thị trường", "thẻ tín dụng",
+)
+MARKET_WRAP_BLOCKLIST = ("vn-index", "vnindex", "vn index", "nhịp đập")
+
 MACRO_KEYWORDS = (
-    "tỷ giá", "lãi suất", "nhnn", "ngân hàng nhà nước", "tín dụng", "trái phiếu",
-    "vàng sjc", "vàng miếng", "giá vàng", "gdp", "cpi", "lạm phát", "fdi", "pmi",
-    "xuất khẩu", "nhập khẩu", "đầu tư công", "chính sách", "nghị quyết", "thủ tướng",
-    "bộ tài chính", "ubcknn", "ủy ban chứng khoán", "nâng hạng", "etf", "quỹ ngoại",
-    "khối ngoại", "vn-index", "vnindex", "thanh khoản", "hải quan", "thuế", "ngân sách",
-    "xăng dầu", "khu công nghiệp", "huy động vốn", "thị trường chứng khoán", "ccp", "krx",
-    "dòng vốn", "chính phủ", "quốc hội", "kinh tế việt nam", "nông sản việt",
+    "tỷ giá", "usd/vnd",
+    "lãi suất", "nhnn", "ngân hàng nhà nước", "omo", "tín dụng",
+    "liên ngân hàng", "thanh khoản ngân hàng",
+    "trái phiếu chính phủ",
+    "xuất khẩu", "nhập khẩu", "xuất nhập khẩu", "cán cân thương mại", "xuất siêu", "nhập siêu",
+    "cpi", "lạm phát", "gdp", "fdi", "pmi", "đầu tư công",
+    "chính sách thuế", "thu ngân sách", "bộ tài chính", "hải quan", "ngân sách",
+    "chính phủ", "quốc hội", "nghị quyết", "thủ tướng", "kinh tế việt nam",
+    "vàng sjc", "vàng miếng", "giá vàng", "xăng dầu", "giá xăng",
+    "giá điện", "giá gạo", "thịt heo", "giá heo",
+)
+
+# Unambiguous macro pillars that qualify single-hit articles from mixed feeds (hint="auto", e.g. FireAnt).
+AUTO_MACRO_STRONG_KEYWORDS = (
+    "tỷ giá", "usd/vnd", "nhnn", "ngân hàng nhà nước", "omo",
+    "liên ngân hàng", "thanh khoản ngân hàng", "trái phiếu chính phủ",
+    "xuất nhập khẩu", "cán cân thương mại", "xuất siêu", "nhập siêu",
+    "cpi", "lạm phát", "gdp", "fdi", "pmi", "đầu tư công",
+    "chính sách thuế", "thu ngân sách", "ngân sách nhà nước",
+)
+
+TABLOID_PREFIX_RE = re.compile(
+    r"^(?:nóng|cận cảnh|góc nhìn|điểm nóng|đáng chú ý)\s*:\s*",
+    re.IGNORECASE,
+)
+# No \b after '%' so "15%" / "18,5%" match cleanly alongside Vietnamese units.
+MACRO_INTL_NUMBER_RE = re.compile(
+    r"(?<![A-Za-zÀ-ỹ])\d(?:[\d.,]*\d)?\s*(?:%|(?:(?:ngàn|nghìn)\s+)?t[ỷỉ](?!\w)|triệu(?!\w)|usd(?!\w)|đồng(?!\w)|điểm(?!\w)|tấn(?!\w)|kg(?!\w))",
+    re.IGNORECASE,
+)
+MACRO_RATE_KEYWORDS = ("lãi suất", "tỷ giá")
+MACRO_SPEECH_PATTERNS = (
+    "thủ tướng:",
+    "tăng tốc tự chủ",
+    "lấy đời sống",
+    "thước đo chất lượng",
+    "phép thử",
 )
 
 WEEKDAYS_VI = {
@@ -201,7 +326,13 @@ WEEKDAYS_VI = {
 def clean_text(raw: str | None) -> str:
     if not raw:
         return ""
-    return " ".join(html.unescape(raw).split())
+    return unicodedata.normalize("NFC", " ".join(html.unescape(raw).split()))
+
+
+def strip_tabloid_prefix(title: str) -> str:
+    norm = unicodedata.normalize("NFC", title)
+    stripped = TABLOID_PREFIX_RE.sub("", norm).strip()
+    return stripped or norm
 
 
 def _strip_accents_lower(text: str) -> str:
@@ -291,6 +422,69 @@ def load_valid_tickers(
     return tickers - KNOWN_DELISTED_TICKERS
 
 
+def load_large_cap_tickers(cache_dir: Path = CACHE_DIR, top_n: int = 40) -> set[str]:
+    """Return top-N liquid tickers by average session nm_value from the latest cached prices file."""
+    if top_n <= 0:
+        return set()
+    prices_dir = cache_dir / "prices"
+    if not prices_dir.is_dir():
+        return set()
+    month_files = sorted(prices_dir.glob("*.csv.gz"), reverse=True)
+    if not month_files:
+        return set()
+
+    totals: dict[str, float] = {}
+    counts: dict[str, int] = {}
+    try:
+        with gzip.open(month_files[0], "rt", encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                code = str(row.get("code") or "").strip().upper()
+                if len(code) != 3 or not code.isalpha() or code in KNOWN_DELISTED_TICKERS:
+                    continue
+                try:
+                    val = float(row.get("nm_value") or "")
+                except (TypeError, ValueError):
+                    continue
+                if not math.isfinite(val) or val < 0:
+                    continue
+                totals[code] = totals.get(code, 0.0) + val
+                counts[code] = counts.get(code, 0) + 1
+    except (OSError, EOFError, zlib.error, csv.Error, UnicodeDecodeError):
+        return set()
+
+    ranked = sorted(
+        (c for c in totals if totals[c] > 0),
+        key=lambda c: (totals[c] / counts[c], c),
+        reverse=True,
+    )
+    return set(ranked[:top_n])
+
+
+def _citation_alias_end(low: str, start: int, end: int, alias_ticker: str) -> int | None:
+    """Return end index of a source-citation/broker-attribution alias span (including trailing '(XXX)'), else None."""
+    before = low[:start]
+    after = low[end:]
+    trailing_tk = ALIAS_TRAILING_TICKER_RE.match(after)
+    ext_end = end + trailing_tk.end() if trailing_tk else end
+    after_ext = low[ext_end:]
+
+    if ALIAS_TRAILING_CITATION_RE.search(before) and not after_ext.strip(" .)\"'»”"):
+        return ext_end
+    if alias_ticker in BROKER_ALIAS_TICKERS and ALIAS_PAREN_CITATION_RE.search(before):
+        stripped = after_ext.lstrip()
+        if stripped.startswith(")") and not stripped[1:].strip(" .\"'»”"):
+            return ext_end
+    if ALIAS_ATTRIBUTION_PREFIX_RE.search(before):
+        return ext_end
+    if alias_ticker in BROKER_ALIAS_TICKERS and ALIAS_BROKER_RECO_AFTER_RE.match(after_ext):
+        return ext_end
+    return None
+
+
+def _overlaps_any(start: int, end: int, spans: list[tuple[int, int]]) -> bool:
+    return any(start < s_end and end > s_start for s_start, s_end in spans)
+
+
 def _is_non_stock_mention(title: str, start: int, end: int) -> bool:
     # Strip trailing quotes (not '(') so 'Hiệp định "ART"' is blocked while 'Tập đoàn (CEO)' remains explicit syntax.
     before = title[:start].rstrip(" \t\"'«“‘")
@@ -307,6 +501,7 @@ def extract_ticker(
     tagged_symbols: list[str] | None,
     valid_tickers: set[str],
 ) -> str | None:
+    title = unicodedata.normalize("NFC", title)
     clean_tags = [
         str(sym).strip().upper()
         for sym in (tagged_symbols or [])
@@ -325,17 +520,40 @@ def extract_ticker(
             if c not in CONTEXT_ONLY_TICKERS or c in clean_tags or any(kw in low for kw in STOCK_CONTEXT_KEYWORDS):
                 return c
 
-    # 2. Publisher tags that explicitly appear in the title (earliest non-blocked mention wins).
+    # 2. Company brand aliases (evaluated before tags & 3-letter regex; masks overlapping tokens like "VPS" in "Chứng khoán VPS").
+    raw_aliases: list[tuple[int, int, int, str]] = []
+    for alias, alias_ticker, pat in _COMPANY_ALIAS_PATTERNS:
+        for match in pat.finditer(low):
+            raw_aliases.append((match.start(), -len(alias), match.end(), alias_ticker))
+    raw_aliases.sort()
+
+    blocked_spans: list[tuple[int, int]] = []
+    citation_rejected_tags: set[str] = set()
+    # (pos, tier_tiebreak, neg_span_len, ticker, is_alias)
+    title_candidates: list[tuple[int, int, int, str, bool]] = []
+    for start, neg_len, end, alias_ticker in raw_aliases:
+        if _overlaps_any(start, end, blocked_spans):
+            continue
+        cit_end = _citation_alias_end(low, start, end, alias_ticker)
+        if cit_end is not None:
+            blocked_spans.append((start, cit_end))
+            citation_rejected_tags.add(alias_ticker)
+            continue
+        blocked_spans.append((start, end))
+        title_candidates.append((start, 0, neg_len, alias_ticker, True))
+
+    # 3. Publisher tags that explicitly appear in the title (earliest non-blocked mention wins; CONTEXT_ONLY_TICKERS defer to aliases/explicit syntax).
     rejected_tags: set[str] = set()
+    context_tag_candidates: list[tuple[int, str]] = []
     if clean_tags:
-        in_title: list[tuple[int, str]] = []
         for c in clean_tags:
             matches = list(re.finditer(rf"(?<![A-Za-z0-9À-ỹ.\-]){re.escape(c)}(?![A-Za-z0-9À-ỹ\-])", title))
             if not matches:
                 # Reject case-insensitive or hyphenated/dotted non-stock mentions (e.g. "Hiệp định ART-2026", "VNPAY-POS", "TP.HCM")
                 loose_matches = list(re.finditer(rf"(?<![A-Za-z0-9À-ỹ]){re.escape(c)}(?![A-Za-z0-9À-ỹ])", title, flags=re.IGNORECASE))
                 if loose_matches and all(
-                    _is_non_stock_mention(title, hit.start(), hit.end())
+                    _overlaps_any(hit.start(), hit.end(), blocked_spans)
+                    or _is_non_stock_mention(title, hit.start(), hit.end())
                     or (c == "HCM" and re.search(r"TP\.?\s*$", title[: hit.start()].rstrip(), flags=re.IGNORECASE))
                     or (hit.start() > 0 and title[hit.start() - 1] == "-")
                     or (hit.end() < len(title) and title[hit.end()] == "-")
@@ -345,6 +563,8 @@ def extract_ticker(
                 continue
             valid_hits = []
             for hit in matches:
+                if _overlaps_any(hit.start(), hit.end(), blocked_spans):
+                    continue
                 before = title[: hit.start()].rstrip()
                 if before and before[-1].isdigit():
                     continue
@@ -354,28 +574,34 @@ def extract_ticker(
                     continue
                 valid_hits.append(hit.start())
             if valid_hits:
-                in_title.append((valid_hits[0], c))
+                if c in CONTEXT_ONLY_TICKERS:
+                    context_tag_candidates.append((valid_hits[0], c))
+                else:
+                    title_candidates.append((valid_hits[0], 1, -len(c), c, False))
             else:
                 rejected_tags.add(c)
-        if in_title:
-            in_title.sort(key=lambda pair: pair[0])
-            return in_title[0][1]
 
-    # 3. Parenthesized or exchange-qualified: "(VND)", "HOSE: HPG", "HNX: CEO"
+    # 4. Parenthesized or exchange-qualified: "(VND)", "HOSE: HPG", "HNX: CEO"
     for pat in (r"\(([A-Z]{3})\)", r"(?:HOSE|HSX|HNX|UPCoM|UPCOM)\s*:\s*([A-Z]{3})\b"):
         for match in re.finditer(pat, title):
+            if _overlaps_any(match.start(), match.end(), blocked_spans):
+                continue
             c = match.group(1)
             if c in valid_tickers and c not in HARD_NON_TICKERS:
-                return c
+                title_candidates.append((match.start(), 2, -(match.end() - match.start()), c, False))
 
-    # 4. Explicit stock phrase: "cổ phiếu SAM", "mã HPG", "CP VIC"
+    # 5. Explicit stock phrase: "cổ phiếu SAM", "mã HPG", "CP VIC"
     for match in re.finditer(r"(?:cổ phiếu|mã|CP)\s+([A-Z]{3})\b", title, flags=re.IGNORECASE):
+        if _overlaps_any(match.start(), match.end(), blocked_spans):
+            continue
         c = match.group(1)
         if c.isupper() and c in valid_tickers and c not in HARD_NON_TICKERS:
-            return c
+            title_candidates.append((match.start(), 3, -(match.end() - match.start()), c, False))
 
-    # 5. Bare 3-letter uppercase ticker in title (rejects dotted city names, hyphenated compounds, acronyms, and non-stock phrases).
+    # 6. Bare 3-letter uppercase ticker in title (rejects dotted city names, hyphenated compounds, acronyms, and non-stock phrases).
     for match in re.finditer(r"(?<![A-Za-z0-9À-ỹ.\-])([A-Z]{3})(?![A-Za-z0-9À-ỹ\-])", title):
+        if _overlaps_any(match.start(), match.end(), blocked_spans):
+            continue
         c = match.group(1)
         if c in HARD_NON_TICKERS or c in CONTEXT_ONLY_TICKERS or c not in valid_tickers:
             continue
@@ -386,10 +612,21 @@ def extract_ticker(
             continue
         if _is_non_stock_mention(title, match.start(), match.end()):
             continue
-        return c
+        title_candidates.append((match.start(), 4, -len(c), c, False))
 
-    # 6. Single-ticker publisher tag fallback when title doesn't repeat the code (skip multi-news digests & rejected tags).
-    remaining_tags = [c for c in clean_tags if c not in rejected_tags]
+    if title_candidates:
+        title_candidates.sort()
+        _, _, _, mapped, is_alias = title_candidates[0]
+        if is_alias:
+            return mapped if mapped in valid_tickers else None
+        return mapped
+
+    if context_tag_candidates:
+        context_tag_candidates.sort(key=lambda pair: pair[0])
+        return context_tag_candidates[0][1]
+
+    # 7. Single-ticker publisher tag fallback when title doesn't repeat the code (skip multi-news digests & rejected tags).
+    remaining_tags = [c for c in clean_tags if c not in rejected_tags and c not in citation_rejected_tags]
     if (
         len(clean_tags) == 1
         and len(remaining_tags) == 1
@@ -527,8 +764,13 @@ def filter_recent_items(items: list[dict[str, Any]], as_of: datetime) -> list[di
 
 
 def _is_noise(title: str) -> bool:
-    low = title.lower()
-    return any(p in low for p in NOISE_PATTERNS)
+    norm = unicodedata.normalize("NFC", title)
+    low = norm.lower()
+    return (
+        any(p in low for p in NOISE_PATTERNS)
+        or bool(MULTIPART_NOISE_RE.search(norm))
+        or bool(CLICKBAIT_HEAD_RE.search(norm))
+    )
 
 
 def _titles_similar(a: dict[str, Any], b: dict[str, Any]) -> bool:
@@ -569,19 +811,20 @@ def deduplicate_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _keyword_score(title: str, keywords: tuple[str, ...]) -> int:
-    low = title.lower()
+    low = unicodedata.normalize("NFC", title).lower()
     return sum(1 for kw in keywords if re.search(rf"(?<!\w){re.escape(kw)}(?!\w)", low))
 
 
 def _has_foreign_context(title: str) -> bool:
-    if _keyword_score(title, FOREIGN_CONTEXT_KEYWORDS) > 0:
+    norm = unicodedata.normalize("NFC", title)
+    if _keyword_score(norm, FOREIGN_CONTEXT_KEYWORDS) > 0:
         return True
-    low = title.lower()
+    low = norm.lower()
     return any(pat.search(low) for pat in FOREIGN_CONTEXT_PATTERNS)
 
 
 def _topic_key(title: str) -> str | None:
-    low = title.lower()
+    low = unicodedata.normalize("NFC", title).lower()
     if any(k in low for k in ("giá vàng", "vàng thế giới", "vàng sjc", "vàng miếng", "vàng nhẫn", "vàng giao ngay", "thị trường vàng", "kim loại quý")):
         return "gold"
     if any(k in low for k in ("giá dầu", "dầu thô", "dầu brent", "dầu wti", "giá xăng dầu", "giá xăng")):
@@ -591,13 +834,60 @@ def _topic_key(title: str) -> str | None:
     return None
 
 
-def _corp_event_rank(title: str) -> int:
-    low = title.lower()
-    if any(kw in low for kw in CORP_MATERIAL_KEYWORDS):
-        return 2
-    if any(kw in low for kw in CORP_ROUTINE_HR_KEYWORDS):
-        return 0
-    return 1
+def _is_macro_speech(title: str) -> bool:
+    low = unicodedata.normalize("NFC", title).lower()
+    return any(p in low for p in MACRO_SPEECH_PATTERNS)
+
+
+def _has_macro_intl_number(title: str) -> bool:
+    return bool(MACRO_INTL_NUMBER_RE.search(unicodedata.normalize("NFC", title)))
+
+
+def score_macro_intl_item(
+    item: dict[str, Any],
+    *,
+    keyword_hits: int = 0,
+) -> tuple[int, int, int, int, float]:
+    title = unicodedata.normalize("NFC", str(item.get("title") or ""))
+    data_score = 0
+    # Gate number bonus on relevant financial/macro keywords so non-finance stories (e.g. military/gadgets) don't outrank markets.
+    if keyword_hits > 0 and MACRO_INTL_NUMBER_RE.search(title):
+        data_score += 3
+    if _keyword_score(title, MACRO_RATE_KEYWORDS) > 0:
+        data_score += 1
+    if _is_macro_speech(title):
+        data_score -= 2
+    return (
+        1 if item.get("pinned") else 0,
+        data_score,
+        keyword_hits,
+        SOURCE_PRIORITY.get(str(item.get("source_name") or ""), 0),
+        float(item.get("published_ts") or 0.0),
+    )
+
+
+def score_corporate_item(
+    item: dict[str, Any],
+    large_cap_tickers: set[str] | None = None,
+) -> tuple[int, int, int, int, float]:
+    title = unicodedata.normalize("NFC", str(item.get("title") or ""))
+    ticker = str(item.get("ticker") or "").strip().upper()
+    corp_score = 0
+    if _keyword_score(title, CORP_MATERIAL_KEYWORDS) > 0:
+        corp_score += 3
+    if CORP_NUMBER_RE.search(title):
+        corp_score += 2
+    if ticker and large_cap_tickers and ticker in large_cap_tickers:
+        corp_score += 1
+    if _keyword_score(title, CORP_ROUTINE_HR_KEYWORDS) > 0:
+        corp_score -= 3
+    return (
+        1 if item.get("pinned") else 0,
+        corp_score,
+        1 if item.get("tagged_symbols") else 0,
+        SOURCE_PRIORITY.get(str(item.get("source_name") or ""), 0),
+        float(item.get("published_ts") or 0.0),
+    )
 
 
 def _display_corp_body(ticker: str, title: str) -> str:
@@ -610,16 +900,20 @@ def build_morning_brief(
     raw_items: list[dict[str, Any]],
     as_of: datetime,
     valid_tickers: set[str],
+    large_cap_tickers: set[str] | None = None,
 ) -> dict[str, Any]:
-    recent = [it for it in filter_recent_items(raw_items, as_of) if not _is_noise(it["title"])]
-    enriched = [
-        {**it, "ticker": extract_ticker(it["title"], it.get("tagged_symbols"), valid_tickers)}
-        for it in recent
-    ]
+    enriched: list[dict[str, Any]] = []
+    for it in filter_recent_items(raw_items, as_of):
+        title = strip_tabloid_prefix(it["title"])
+        if _is_noise(title):
+            continue
+        if CLICKBAIT_ANY_RE.search(title) and extract_ticker(title, None, valid_tickers) is None:
+            continue
+        enriched.append({**it, "title": title, "ticker": extract_ticker(title, it.get("tagged_symbols"), valid_tickers)})
     deduped = deduplicate_items(enriched)
 
-    intl_candidates: list[tuple[tuple[int, int, int, float], dict[str, Any]]] = []
-    macro_candidates: list[tuple[tuple[int, int, int, float], dict[str, Any]]] = []
+    intl_candidates: list[tuple[tuple[int, int, int, int, float], dict[str, Any]]] = []
+    macro_candidates: list[tuple[tuple[int, int, int, int, float], dict[str, Any]]] = []
     corp_candidates: list[tuple[tuple[int, int, int, int, float], dict[str, Any]]] = []
 
     for item in deduped:
@@ -628,41 +922,43 @@ def build_morning_brief(
         ticker = item.get("ticker")
         intl_hits = _keyword_score(title, INTL_KEYWORDS)
         macro_hits = _keyword_score(title, MACRO_KEYWORDS)
+        auto_macro_hits = _keyword_score(title, AUTO_MACRO_STRONG_KEYWORDS)
+        is_macro_blocked = _keyword_score(title, MACRO_BLOCKLIST_KEYWORDS) > 0
+        is_market_wrap = _keyword_score(title, MARKET_WRAP_BLOCKLIST) > 0
+        is_corp_material = _keyword_score(title, CORP_MATERIAL_KEYWORDS) > 0
         has_foreign_ctx = _has_foreign_context(title)
         has_domestic_ctx = _keyword_score(title, DOMESTIC_VN_KEYWORDS) > 0
         is_foreign_only = has_foreign_ctx and not has_domestic_ctx
-        src_rank = SOURCE_PRIORITY.get(item["source_name"], 0)
         pin_rank = 1 if item.get("pinned") else 0
-        ts = float(item.get("published_ts", 0.0))
 
-        # Corporate items must have a verified 3-letter VN stock ticker (never hijack intl feeds).
+        # Corporate items must have a verified 3-letter VN stock ticker (never hijack intl feeds or index wraps).
         explicit_corp_syntax = bool(re.match(r"^[A-Z]{3}\s*(?::\s*|[–—-]\s+)", title) or re.search(r"\([A-Z]{3}\)", title))
         if ticker and hint != "intl" and (
             hint == "corp"
             or item.get("tagged_symbols")
             or explicit_corp_syntax
-            or (hint != "macro" and intl_hits == 0 and not is_foreign_only)
+            or (is_corp_material and not is_foreign_only and not is_market_wrap)
+            or ((hint != "macro" or macro_hits == 0) and intl_hits == 0 and not is_foreign_only)
         ):
-            event_rank = _corp_event_rank(title)
-            corp_candidates.append(((pin_rank, event_rank, 1 if item.get("tagged_symbols") else 0, src_rank, ts), item))
+            corp_candidates.append((score_corporate_item(item, large_cap_tickers), item))
             continue
 
         # Articles from intl feeds or pure foreign-context stories never leak into domestic macro.
         if hint == "intl":
             if intl_hits >= 1 or has_foreign_ctx or pin_rank or (macro_hits == 0 and item["source_name"] == "Vietstock"):
-                intl_candidates.append(((pin_rank, intl_hits + (1 if has_foreign_ctx else 0), src_rank, ts), item))
+                intl_candidates.append((score_macro_intl_item(item, keyword_hits=intl_hits), item))
         elif is_foreign_only:
-            intl_candidates.append(((pin_rank, intl_hits + 1, src_rank, ts), item))
+            intl_candidates.append((score_macro_intl_item(item, keyword_hits=intl_hits), item))
         elif hint == "auto" and intl_hits >= 2 and macro_hits == 0:
-            intl_candidates.append(((pin_rank, intl_hits, src_rank, ts), item))
-        elif hint == "macro" and (macro_hits >= 1 or pin_rank):
-            macro_candidates.append(((pin_rank, macro_hits, src_rank, ts), item))
-        elif macro_hits >= 2 and intl_hits == 0:
-            macro_candidates.append(((pin_rank, macro_hits, src_rank, ts), item))
-        elif hint == "macro" and item["source_name"] == "Vietstock":
-            macro_candidates.append(((pin_rank, 0, src_rank, ts), item))
+            intl_candidates.append((score_macro_intl_item(item, keyword_hits=intl_hits), item))
         elif pin_rank:
-            macro_candidates.append(((pin_rank, 0, src_rank, ts), item))
+            macro_candidates.append((score_macro_intl_item(item, keyword_hits=macro_hits), item))
+        elif not is_macro_blocked and hint == "macro" and macro_hits >= 1:
+            macro_candidates.append((score_macro_intl_item(item, keyword_hits=macro_hits), item))
+        elif not is_macro_blocked and hint == "auto" and auto_macro_hits >= 1 and intl_hits == 0 and not has_foreign_ctx:
+            macro_candidates.append((score_macro_intl_item(item, keyword_hits=max(macro_hits, auto_macro_hits)), item))
+        elif not is_macro_blocked and macro_hits >= 2 and intl_hits == 0:
+            macro_candidates.append((score_macro_intl_item(item, keyword_hits=macro_hits), item))
 
     intl_candidates.sort(key=lambda pair: pair[0], reverse=True)
     macro_candidates.sort(key=lambda pair: pair[0], reverse=True)
@@ -670,18 +966,37 @@ def build_morning_brief(
 
     used_urls: set[str] = set()
 
-    def _pick(cands: list[tuple[Any, dict[str, Any]]], limit: int) -> list[dict[str, Any]]:
+    def _pick(
+        cands: list[tuple[Any, dict[str, Any]]],
+        limit: int,
+        *,
+        max_speech: int | None = None,
+        require_number_after: int = 5,
+    ) -> list[dict[str, Any]]:
         picked: list[dict[str, Any]] = []
         used_topics: set[str] = set()
-        for _, it in cands:
+        speech_count = 0
+        for score, it in cands:
             if it["source_url"] in used_urls:
                 continue
+            is_pinned = bool(it.get("pinned"))
+            if (
+                not is_pinned
+                and len(picked) >= require_number_after
+                and (score[2] <= 0 or not _has_macro_intl_number(it["title"]))
+            ):
+                continue
+            is_speech = max_speech is not None and _is_macro_speech(it["title"])
+            if is_speech and not is_pinned and speech_count >= max_speech:
+                continue
             topic = _topic_key(it["title"])
-            if topic and topic in used_topics and not it.get("pinned"):
+            if topic and topic in used_topics and not is_pinned:
                 continue
             used_urls.add(it["source_url"])
             if topic:
                 used_topics.add(topic)
+            if is_speech:
+                speech_count += 1
             picked.append(
                 {
                     "title": it["title"],
@@ -694,33 +1009,48 @@ def build_morning_brief(
                 break
         return picked
 
-    intl_items = _pick(intl_candidates, MAX_INTL_ITEMS)
-    macro_items = _pick(macro_candidates, MAX_MACRO_ITEMS)
+    intl_items = _pick(intl_candidates, MAX_INTL_ITEMS, require_number_after=5)
+    macro_items = _pick(macro_candidates, MAX_MACRO_ITEMS, max_speech=1, require_number_after=5)
 
-    # Prefer 1 item per ticker first for breadth; fill up to MAX_CORP_ITEMS with a 2nd item per ticker only if needed.
+    # Strictly max 1 item per ticker. Accept qualified items (pinned or corp_score >= 2) up to MAX_CORP_ITEMS (15);
+    # only if fewer than 10 qualified items exist, top up to 10 with non-negative items (never routine HR).
     corp_items: list[dict[str, Any]] = []
-    ticker_counts: dict[str, int] = {}
-    for max_per_ticker in (1, 2):
-        for _, it in corp_candidates:
-            if len(corp_items) >= MAX_CORP_ITEMS:
+    seen_tickers: set[str] = set()
+    fallback_cands: list[tuple[tuple[int, int, int, int, float], dict[str, Any]]] = []
+
+    def _add_corp(it: dict[str, Any]) -> bool:
+        if it["source_url"] in used_urls:
+            return False
+        tk = str(it["ticker"])
+        if tk in seen_tickers:
+            return False
+        used_urls.add(it["source_url"])
+        seen_tickers.add(tk)
+        corp_items.append(
+            {
+                "ticker": tk,
+                "title": it["title"],
+                "display_body": _display_corp_body(tk, it["title"]),
+                "source_name": it["source_name"],
+                "source_url": it["source_url"],
+                "published_at": it["published_at"],
+            }
+        )
+        return True
+
+    for score, it in corp_candidates:
+        if len(corp_items) >= MAX_CORP_ITEMS:
+            break
+        if score[0] == 1 or score[1] >= CORP_MIN_SCORE:
+            _add_corp(it)
+        elif score[1] >= 0:
+            fallback_cands.append((score, it))
+
+    if len(corp_items) < CORP_FALLBACK_MAX:
+        for _, it in fallback_cands:
+            if len(corp_items) >= CORP_FALLBACK_MAX:
                 break
-            if it["source_url"] in used_urls:
-                continue
-            tk = str(it["ticker"])
-            if ticker_counts.get(tk, 0) >= max_per_ticker:
-                continue
-            used_urls.add(it["source_url"])
-            ticker_counts[tk] = ticker_counts.get(tk, 0) + 1
-            corp_items.append(
-                {
-                    "ticker": tk,
-                    "title": it["title"],
-                    "display_body": _display_corp_body(tk, it["title"]),
-                    "source_name": it["source_name"],
-                    "source_url": it["source_url"],
-                    "published_at": it["published_at"],
-                }
-            )
+            _add_corp(it)
 
     total = len(intl_items) + len(macro_items) + len(corp_items)
     if total < MIN_TOTAL_ITEMS:
@@ -838,7 +1168,8 @@ def cmd_morning(
         raw_items = custom_items + raw_items
         feed_status.append({"source": "CustomURL", "url": str(custom_news_path), "status": "ok", "count": len(custom_items)})
 
-    brief = build_morning_brief(raw_items, now_vn, valid_tickers)
+    large_cap_tickers = load_large_cap_tickers(cache_dir)
+    brief = build_morning_brief(raw_items, now_vn, valid_tickers, large_cap_tickers=large_cap_tickers)
     brief["feeds_status"] = feed_status
 
     output_dir.mkdir(parents=True, exist_ok=True)

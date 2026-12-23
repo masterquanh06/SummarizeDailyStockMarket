@@ -4,6 +4,7 @@ import argparse
 import csv
 import gzip
 import json
+import re
 import shutil
 import sys
 from datetime import date, datetime, timedelta
@@ -36,6 +37,27 @@ OUTPUT_DIR = PROJECT_ROOT / "output"
 
 DCHART_URL = "https://dchart-api.vndirect.com.vn/dchart/history"
 DCHART_HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36", "Accept": "*/*"}
+HHMM_RE = re.compile(r"^\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*$")
+
+
+def classify_session_phase(as_of_time_vn: str | None, *, session_mode: str = "live") -> str:
+    """Classify HOSE session phase purely from ICT (UTC+7) HH:MM timestamp and mode."""
+    if session_mode == "eod":
+        return "KẾT PHIÊN"
+    m = HHMM_RE.match(str(as_of_time_vn or ""))
+    if not m:
+        return "TRONG PHIÊN"
+    hh, mm = int(m.group(1)), int(m.group(2))
+    if not (0 <= hh <= 23 and 0 <= mm <= 59):
+        return "TRONG PHIÊN"
+    mins = hh * 60 + mm
+    if mins < 11 * 60 + 30:
+        return "PHIÊN SÁNG"
+    if mins < 13 * 60:
+        return "KẾT PHIÊN SÁNG"
+    if mins < 14 * 60 + 45:
+        return "PHIÊN CHIỀU"
+    return "KẾT PHIÊN"
 
 
 def load_icb_mapping_cached(cache_dir: Path = CACHE_DIR) -> dict[str, str]:
@@ -360,10 +382,17 @@ def build_market_chart_analysis(
 
     up_sectors = sum(1 for s in sectors if s["pct_change"] > 0)
     dn_sectors = sum(1 for s in sectors if s["pct_change"] < 0)
+    session_phase = classify_session_phase(as_of_time_vn, session_mode=session_mode)
+    session_label = (
+        f"{session_phase} ({as_of_time_vn})"
+        if session_mode == "live" and session_phase == "KẾT PHIÊN" and as_of_time_vn
+        else session_phase
+    )
 
     return {
         "session_mode": session_mode,
-        "session_label": "Phiên sáng / Trong phiên" if session_mode == "live" else "Chốt phiên EOD",
+        "session_phase": session_phase,
+        "session_label": session_label,
         "trading_date": trading_date,
         "display_date": d_obj.strftime("%d/%m/%Y"),
         "as_of_time_vn": as_of_time_vn,
@@ -407,95 +436,14 @@ def build_market_chart_analysis(
     }
 
 
-def fetch_live_or_eod_analysis(
+def _fetch_vndirect_eod_analysis(
     *,
-    mode: str = "auto",
-    target_date: str | None = None,
-    cache_dir: Path = CACHE_DIR,
-    output_dir: Path = OUTPUT_DIR,
+    target_date: str | None,
+    require_exact_date: bool,
+    icb_map: dict[str, str],
+    cache_dir: Path,
+    output_dir: Path,
 ) -> dict[str, Any]:
-    icb_map = load_icb_mapping_cached(cache_dir)
-    if not icb_map:
-        raise RuntimeError(f"Missing ICB Level 2 cache in {cache_dir / 'icb_mapping.json'}")
-
-    if mode in ("auto", "live") and target_date is None:
-        try:
-            expected_today = today_vn(now_vn)
-            with make_ssi_client() as ssi:
-                vni_raw, vn30_raw, stocks_raw, etfs_raw = fetch_ssi_midday_raw(ssi)
-            mid_snap = build_midday_snapshot(vni_raw, vn30_raw, stocks_raw, etfs_raw, expected_date=expected_today)
-
-            # Check whether SSI stockBUVol / stockSDVol actually carry verified non-zero data!
-            bu_total = 0.0
-            sd_total = 0.0
-            matched_vol_total = 0.0
-            stock_metrics: list[dict[str, Any]] = []
-            seen: set[str] = set()
-            for r in (*stocks_raw, *etfs_raw):
-                if parse_ssi_trading_date(r.get("tradingDate")) != expected_today:
-                    continue
-                sym = str(r.get("stockSymbol") or "").strip().upper()
-                if not sym or sym in seen:
-                    continue
-                seen.add(sym)
-                vol = float(r.get("nmTotalTradedQty") or 0.0)
-                val = float(r.get("nmTotalTradedValue") or 0.0)
-                bu = float(r.get("stockBUVol") or 0.0)
-                sd = float(r.get("stockSDVol") or 0.0)
-                matched_vol_total += vol
-                bu_total += bu
-                sd_total += sd
-                matched_p = float(r.get("matchedPrice") or 0.0)
-                ceil_p = float(r.get("ceiling") or 0.0)
-                stock_metrics.append(
-                    {
-                        "code": sym,
-                        "pct_change": float(r.get("priceChangePercent") or 0.0),
-                        "nm_volume": vol,
-                        "nm_value": val,
-                        "weight_val": val,
-                        "fg_net_val": float(r.get("buyForeignValue") or 0.0) - float(r.get("sellForeignValue") or 0.0),
-                        "fg_net_vol": float(r.get("buyForeignQtty") or 0.0) - float(r.get("sellForeignQtty") or 0.0),
-                        "is_ceiling": bool(matched_p > 0 and ceil_p > 0 and matched_p >= ceil_p),
-                    }
-                )
-
-            bu_sd = None
-            if (bu_total + sd_total) > 0 and matched_vol_total > 0 and (bu_total + sd_total) <= matched_vol_total * 1.15:
-                bu_pct = round((bu_total / (bu_total + sd_total)) * 100.0, 1)
-                bu_sd = {
-                    "bu_vol_m": round(bu_total / 1e6, 2),
-                    "sd_vol_m": round(sd_total / 1e6, 2),
-                    "bu_pct": bu_pct,
-                    "sd_pct": round(100.0 - bu_pct, 1),
-                }
-
-            baseline = load_recent_baseline(expected_today, cache_dir)
-            intraday_bars = fetch_intraday_15m_bars(expected_today)
-            return build_market_chart_analysis(
-                session_mode="live",
-                trading_date=expected_today,
-                as_of_time_vn=mid_snap["as_of_time_vn"],
-                vnindex=mid_snap["vnindex"],
-                vn30=mid_snap["vn30"],
-                hose_nm_value_bn=mid_snap["hose_nm_value_bn"],
-                breadth=mid_snap["breadth"],
-                stock_metrics=stock_metrics,
-                icb_map=icb_map,
-                baseline=baseline,
-                foreign_total={
-                    "buy_val_bn": mid_snap["foreign"]["buy_val_bn"],
-                    "sell_val_bn": mid_snap["foreign"]["sell_val_bn"],
-                    "net_val_bn": mid_snap["foreign"]["net_val_bn"],
-                },
-                intraday_bars=intraday_bars,
-                bu_sd=bu_sd,
-            )
-        except MiddaySessionNotReady:
-            if mode == "live":
-                raise
-
-    # EOD mode: works 24/7 from VNDirect historical endpoints + local cache/report JSON.
     with make_client() as client:
         idx_q = "code:VNINDEX,VN30" + (f"~date:lte:{target_date}" if target_date else "")
         idx_rows = get_json(client, "/vnmarket_prices", {"q": idx_q, "sort": "date:desc", "size": 6}).get("data") or []
@@ -503,8 +451,16 @@ def fetch_live_or_eod_analysis(
         for r in idx_rows:
             if r.get("date") and r.get("code"):
                 by_date.setdefault(str(r["date"]), {})[str(r["code"])] = r
+        if not by_date:
+            raise MiddaySessionNotReady("VNDirect chưa có dữ liệu VNINDEX/VN30")
         resolved_date = target_date or max(by_date.keys())
-        today_idx = by_date[resolved_date]
+        today_idx = by_date.get(resolved_date) or {}
+        if require_exact_date and (
+            "VNINDEX" not in today_idx
+            or "VN30" not in today_idx
+            or float(today_idx["VNINDEX"].get("nmValue") or 0.0) <= 0
+        ):
+            raise MiddaySessionNotReady(f"VNDirect chưa chốt EOD cho {resolved_date}")
         vni_r = today_idx["VNINDEX"]
         vn30_r = today_idx["VN30"]
 
@@ -528,6 +484,9 @@ def fetch_live_or_eod_analysis(
             "/foreigns",
             {"q": f"floor:HOSE~type:ETF~tradingDate:{resolved_date}", "size": 200},
         ).get("data") or []
+
+    if require_exact_date and (len(stock_rows) < 200 or not fg_idx_rows or not fg_stock_rows):
+        raise MiddaySessionNotReady(f"VNDirect EOD chưa đủ dữ liệu HOSE/khối ngoại cho {resolved_date}")
 
     fg_by_code = {str(r.get("code") or "").upper(): r for r in (*fg_stock_rows, *fg_etf_rows)}
     adv = dec = unch = ceil_cnt = floor_cnt = 0
@@ -632,6 +591,118 @@ def fetch_live_or_eod_analysis(
     )
 
 
+def fetch_live_or_eod_analysis(
+    *,
+    mode: str = "auto",
+    target_date: str | None = None,
+    cache_dir: Path = CACHE_DIR,
+    output_dir: Path = OUTPUT_DIR,
+) -> dict[str, Any]:
+    icb_map = load_icb_mapping_cached(cache_dir)
+    if not icb_map:
+        raise RuntimeError(f"Missing ICB Level 2 cache in {cache_dir / 'icb_mapping.json'}")
+
+    if mode == "auto" and target_date is None:
+        current_vn = now_vn()
+        expected_today = current_vn.date().isoformat()
+        if current_vn.strftime("%H:%M") >= "14:45":
+            try:
+                return _fetch_vndirect_eod_analysis(
+                    target_date=expected_today,
+                    require_exact_date=True,
+                    icb_map=icb_map,
+                    cache_dir=cache_dir,
+                    output_dir=output_dir,
+                )
+            except Exception:
+                pass
+
+    if mode in ("auto", "live") and target_date is None:
+        try:
+            expected_today = today_vn(now_vn)
+            with make_ssi_client() as ssi:
+                vni_raw, vn30_raw, stocks_raw, etfs_raw = fetch_ssi_midday_raw(ssi)
+            mid_snap = build_midday_snapshot(vni_raw, vn30_raw, stocks_raw, etfs_raw, expected_date=expected_today)
+
+            # Check whether SSI stockBUVol / stockSDVol actually carry verified non-zero data!
+            bu_total = 0.0
+            sd_total = 0.0
+            matched_vol_total = 0.0
+            stock_metrics: list[dict[str, Any]] = []
+            seen: set[str] = set()
+            for r in (*stocks_raw, *etfs_raw):
+                if parse_ssi_trading_date(r.get("tradingDate")) != expected_today:
+                    continue
+                sym = str(r.get("stockSymbol") or "").strip().upper()
+                if not sym or sym in seen:
+                    continue
+                seen.add(sym)
+                vol = float(r.get("nmTotalTradedQty") or 0.0)
+                val = float(r.get("nmTotalTradedValue") or 0.0)
+                bu = float(r.get("stockBUVol") or 0.0)
+                sd = float(r.get("stockSDVol") or 0.0)
+                matched_vol_total += vol
+                bu_total += bu
+                sd_total += sd
+                matched_p = float(r.get("matchedPrice") or 0.0)
+                ceil_p = float(r.get("ceiling") or 0.0)
+                stock_metrics.append(
+                    {
+                        "code": sym,
+                        "pct_change": float(r.get("priceChangePercent") or 0.0),
+                        "nm_volume": vol,
+                        "nm_value": val,
+                        "weight_val": val,
+                        "fg_net_val": float(r.get("buyForeignValue") or 0.0) - float(r.get("sellForeignValue") or 0.0),
+                        "fg_net_vol": float(r.get("buyForeignQtty") or 0.0) - float(r.get("sellForeignQtty") or 0.0),
+                        "is_ceiling": bool(matched_p > 0 and ceil_p > 0 and matched_p >= ceil_p),
+                    }
+                )
+
+            bu_sd = None
+            if (bu_total + sd_total) > 0 and matched_vol_total > 0 and (bu_total + sd_total) <= matched_vol_total * 1.15:
+                bu_pct = round((bu_total / (bu_total + sd_total)) * 100.0, 1)
+                bu_sd = {
+                    "bu_vol_m": round(bu_total / 1e6, 2),
+                    "sd_vol_m": round(sd_total / 1e6, 2),
+                    "bu_pct": bu_pct,
+                    "sd_pct": round(100.0 - bu_pct, 1),
+                }
+
+            baseline = load_recent_baseline(expected_today, cache_dir)
+            intraday_bars = fetch_intraday_15m_bars(expected_today)
+            return build_market_chart_analysis(
+                session_mode="live",
+                trading_date=expected_today,
+                as_of_time_vn=mid_snap["as_of_time_vn"],
+                vnindex=mid_snap["vnindex"],
+                vn30=mid_snap["vn30"],
+                hose_nm_value_bn=mid_snap["hose_nm_value_bn"],
+                breadth=mid_snap["breadth"],
+                stock_metrics=stock_metrics,
+                icb_map=icb_map,
+                baseline=baseline,
+                foreign_total={
+                    "buy_val_bn": mid_snap["foreign"]["buy_val_bn"],
+                    "sell_val_bn": mid_snap["foreign"]["sell_val_bn"],
+                    "net_val_bn": mid_snap["foreign"]["net_val_bn"],
+                },
+                intraday_bars=intraday_bars,
+                bu_sd=bu_sd,
+            )
+        except MiddaySessionNotReady:
+            if mode == "live":
+                raise
+
+    return _fetch_vndirect_eod_analysis(
+        target_date=target_date,
+        require_exact_date=False,
+        icb_map=icb_map,
+        cache_dir=cache_dir,
+        output_dir=output_dir,
+    )
+
+
 def format_market_commentary(analysis: dict[str, Any], brand: dict[str, Any] | None = None) -> str:
     """Generate Image-4 style structured Vietnamese market commentary strictly from computed numbers."""
     brand_name = str((brand or {}).get("brand_name") or "AKIRA PARTNERS").strip()
@@ -643,7 +714,11 @@ def format_market_commentary(analysis: dict[str, Any], brand: dict[str, Any] | N
     sec_pct = analysis["sectors_by_pct"]
     sec_fg = analysis["sectors_by_fg"]
 
-    session_title = "THỊ TRƯỜNG PHIÊN SÁNG" if analysis["session_mode"] == "live" else "PHÂN TÍCH DÒNG TIỀN & NGÀNH"
+    phase = analysis.get("session_phase") or classify_session_phase(
+        analysis.get("as_of_time_vn"),
+        session_mode=analysis.get("session_mode", "live"),
+    )
+    session_title = f"THỊ TRƯỜNG {phase}"
     direction = "tăng" if vni["change"] > 0 else ("giảm" if vni["change"] < 0 else "đi ngang")
     breadth_tone = "nghiêng về bên mua" if br["advances"] > br["declines"] else ("nghiêng về bên bán" if br["declines"] > br["advances"] else "cân bằng")
 
@@ -742,6 +817,12 @@ def render_market_chart_html(
     max_abs_pct = max((abs(s["pct_change"]) for s in analysis["sectors_by_pct"]), default=1.0)
     max_abs_pct = max(max_abs_pct, 1.0)
 
+    phase = analysis.get("session_phase") or classify_session_phase(
+        analysis.get("as_of_time_vn"),
+        session_mode=analysis.get("session_mode", "live"),
+    )
+    vol_hot_threshold = 1.2 if (analysis["session_mode"] == "eod" or phase == "KẾT PHIÊN") else 0.75
+
     sector_rows = []
     for s in analysis["sectors_by_pct"]:
         bar_pct = min(100.0, round((abs(s["pct_change"]) / max_abs_pct) * 100.0, 1))
@@ -750,7 +831,7 @@ def render_market_chart_html(
                 **s,
                 "bar_pct": bar_pct,
                 "cls": "pos" if s["pct_change"] > 0 else ("neg" if s["pct_change"] < 0 else "neu"),
-                "vol_hot": bool(s["vol_vs_5d"] is not None and s["vol_vs_5d"] >= (0.75 if analysis["session_mode"] == "live" else 1.2)),
+                "vol_hot": bool(s["vol_vs_5d"] is not None and s["vol_vs_5d"] >= vol_hot_threshold),
             }
         )
 

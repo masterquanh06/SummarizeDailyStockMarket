@@ -29,12 +29,16 @@ def _load_dotenv(path: Path = DOTENV_PATH) -> None:
             os.environ.setdefault(key, value)
 
 
+def _parse_chat_ids(raw: str) -> list[str]:
+    return [cid.strip() for cid in raw.split(",") if cid.strip()]
+
+
 def _resolve_credentials(bot_token: str | None, chat_id: str | None) -> tuple[str, str]:
     if bot_token is None or chat_id is None:
         _load_dotenv()
     token = (bot_token if bot_token is not None else os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
     target_chat = (chat_id if chat_id is not None else os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
-    if not token or not target_chat:
+    if not token or not _parse_chat_ids(target_chat):
         raise ValueError("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID environment variable")
     return token, target_chat
 
@@ -109,6 +113,7 @@ def send_report_telegram(
     client: httpx.Client | None = None,
 ) -> list[dict[str, Any]]:
     token, target_chat = _resolve_credentials(bot_token, chat_id)
+    target_chats = _parse_chat_ids(target_chat)
 
     photo_caption, extra_messages = split_telegram_payload(caption)
     base_url = f"https://api.telegram.org/bot{token}"
@@ -117,28 +122,29 @@ def send_report_telegram(
     http = client or httpx.Client(timeout=30.0)
     responses: list[dict[str, Any]] = []
     try:
-        with photo_path.open("rb") as fh:
-            resp = http.post(
-                f"{base_url}/sendPhoto",
-                data={"chat_id": target_chat, "caption": photo_caption},
-                files={"photo": (photo_path.name, fh, "image/png")},
-            )
-        resp.raise_for_status()
-        body = resp.json()
-        if not body.get("ok"):
-            raise RuntimeError(f"Telegram sendPhoto failed: {body}")
-        responses.append(body)
+        for cid in target_chats:
+            with photo_path.open("rb") as fh:
+                resp = http.post(
+                    f"{base_url}/sendPhoto",
+                    data={"chat_id": cid, "caption": photo_caption},
+                    files={"photo": (photo_path.name, fh, "image/png")},
+                )
+            resp.raise_for_status()
+            body = resp.json()
+            if not body.get("ok"):
+                raise RuntimeError(f"Telegram sendPhoto failed: {body}")
+            responses.append(body)
 
-        for msg in extra_messages:
-            m_resp = http.post(
-                f"{base_url}/sendMessage",
-                json={"chat_id": target_chat, "text": msg, "disable_web_page_preview": True},
-            )
-            m_resp.raise_for_status()
-            m_body = m_resp.json()
-            if not m_body.get("ok"):
-                raise RuntimeError(f"Telegram sendMessage failed: {m_body}")
-            responses.append(m_body)
+            for msg in extra_messages:
+                m_resp = http.post(
+                    f"{base_url}/sendMessage",
+                    json={"chat_id": cid, "text": msg, "disable_web_page_preview": True},
+                )
+                m_resp.raise_for_status()
+                m_body = m_resp.json()
+                if not m_body.get("ok"):
+                    raise RuntimeError(f"Telegram sendMessage failed: {m_body}")
+                responses.append(m_body)
     finally:
         if own_client:
             http.close()
@@ -153,6 +159,7 @@ def send_text_telegram(
     client: httpx.Client | None = None,
 ) -> list[dict[str, Any]]:
     token, target_chat = _resolve_credentials(bot_token, chat_id)
+    target_chats = _parse_chat_ids(target_chat)
 
     chunks = _chunk_text(text, TELEGRAM_MESSAGE_LIMIT)
     if not chunks:
@@ -163,16 +170,17 @@ def send_text_telegram(
     http = client or httpx.Client(timeout=30.0)
     responses: list[dict[str, Any]] = []
     try:
-        for msg in chunks:
-            resp = http.post(
-                f"{base_url}/sendMessage",
-                json={"chat_id": target_chat, "text": msg, "disable_web_page_preview": True},
-            )
-            resp.raise_for_status()
-            body = resp.json()
-            if not body.get("ok"):
-                raise RuntimeError(f"Telegram sendMessage failed: {body}")
-            responses.append(body)
+        for cid in target_chats:
+            for msg in chunks:
+                resp = http.post(
+                    f"{base_url}/sendMessage",
+                    json={"chat_id": cid, "text": msg, "disable_web_page_preview": True},
+                )
+                resp.raise_for_status()
+                body = resp.json()
+                if not body.get("ok"):
+                    raise RuntimeError(f"Telegram sendMessage failed: {body}")
+                responses.append(body)
     finally:
         if own_client:
             http.close()

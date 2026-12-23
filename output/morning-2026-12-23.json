@@ -1,0 +1,252 @@
+{
+  "date": "2026-12-23",
+  "display_date": "23/12/2026",
+  "weekday_vi": "Thứ Tư",
+  "generated_at": "2026-12-23T13:09:17+07:00",
+  "window_hours": 24,
+  "total_items": 20,
+  "international": [
+    {
+      "title": "Vàng thế giới về sát mốc 3,600 USD",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/vang-the-gioi-ve-sat-moc-3600-usd-759-1526502.htm",
+      "published_at": "2026-12-23T07:32:45+07:00"
+    },
+    {
+      "title": "Phố Wall nhuốm sắc đỏ, cổ phiếu chip bị bán tháo",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/pho-wall-nhuom-sac-do-co-phieu-chip-bi-ban-thao-773-1526500.htm",
+      "published_at": "2026-12-23T07:27:13+07:00"
+    },
+    {
+      "title": "Thế giới chuẩn bị tung 22.000 tỷ USD trái phiếu, tương đương 17% GDP toàn cầu",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43262425",
+      "published_at": "2026-12-23T12:19:00+07:00"
+    },
+    {
+      "title": "IMF cảnh báo nợ công Ukraine có thể vượt 130% GDP",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43261900",
+      "published_at": "2026-12-23T11:36:00+07:00"
+    },
+    {
+      "title": "IMF: Ukraine mất khả năng thanh toán",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/imf-ukraine-mat-kha-nang-thanh-toan-188261223072120518.chn",
+      "published_at": "2026-12-23T08:05:00+07:00"
+    }
+  ],
+  "macro": [
+    {
+      "title": "Sáng 23/12, NHNN họp báo thông tin về điều hành lãi suất, tỷ giá, tăng trưởng tín dụng,...",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/sang-23-12-nhnn-hop-bao-thong-tin-ve-dieu-hanh-lai-suat-ty-gia-tang-truong-tin-dung-18826122310192903.chn",
+      "published_at": "2026-12-23T10:19:00+07:00"
+    },
+    {
+      "title": "Chủ động điều tiết thanh khoản ngân hàng, bảo đảm dòng vốn tín dụng",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/chu-dong-dieu-tiet-thanh-khoan-ngan-hang-bao-dam-dong-von-tin-dung-188261223071319681.chn",
+      "published_at": "2026-12-23T07:19:00+07:00"
+    },
+    {
+      "title": "Nhịp đập Thị trường 23/12: Áp lực từ nhóm Vingroup kéo VN-Index lùi gần 9 điểm, thanh khoản phiên sáng dè dặt",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/nhip-dap-thi-truong-2312-ap-luc-tu-nhom-vingroup-keo-vn-index-lui-gan-9-diem-thanh-khoan-phien-sang-de-dat-1636-1526558.htm",
+      "published_at": "2026-12-23T11:42:00+07:00"
+    },
+    {
+      "title": "Chính sách ngân hàng 2026: Tăng cường bảo mật và kiểm soát dòng vốn ngoại hối (Kỳ 3)",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/chinh-sach-ngan-hang-2026-tang-cuong-bao-mat-va-kiem-soat-dong-von-ngoai-hoi-ky-3-757-1524767.htm",
+      "published_at": "2026-12-23T11:02:00+07:00"
+    },
+    {
+      "title": "Doanh nghiệp cần chủ động phòng ngừa rủi ro tỷ giá và lãi suất",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/doanh-nghiep-can-chu-dong-phong-ngua-rui-ro-ty-gia-va-lai-suat-757-1526267.htm",
+      "published_at": "2026-12-22T16:47:35+07:00"
+    }
+  ],
+  "corporate": [
+    {
+      "ticker": "PAT",
+      "title": "PAT: Phốt Pho Apatit Việt Nam chốt ngày trả cổ tức tiền mặt tỷ lệ 60%",
+      "display_body": "Phốt Pho Apatit Việt Nam chốt ngày trả cổ tức tiền mặt tỷ lệ 60%",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43262579",
+      "published_at": "2026-12-23T12:36:00+07:00"
+    },
+    {
+      "ticker": "GVR",
+      "title": "Cao su Tân Biên tăng vốn thêm 300 tỷ đồng, phần lớn cổ phiếu thưởng về tay GVR",
+      "display_body": "Cao su Tân Biên tăng vốn thêm 300 tỷ đồng, phần lớn cổ phiếu thưởng về tay GVR",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43262392",
+      "published_at": "2026-12-23T12:13:00+07:00"
+    },
+    {
+      "ticker": "MWG",
+      "title": "Bán lẻ cuối năm tăng tốc: MWG, DGW sớm hoàn thành kế hoạch, FRT lãi tăng gấp đôi",
+      "display_body": "Bán lẻ cuối năm tăng tốc: MWG, DGW sớm hoàn thành kế hoạch, FRT lãi tăng gấp đôi",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43262095",
+      "published_at": "2026-12-23T11:47:00+07:00"
+    },
+    {
+      "ticker": "THD",
+      "title": "THD: Cổ phiếu Thaiholdings THD tăng trần, vốn hóa tăng 15.500 tỷ",
+      "display_body": "Cổ phiếu Thaiholdings THD tăng trần, vốn hóa tăng 15.500 tỷ",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43261964",
+      "published_at": "2026-12-23T11:33:19.637000+07:00"
+    },
+    {
+      "ticker": "HPG",
+      "title": "HPG: Hòa Phát sắp khởi công 2 toà tháp cao 28 tầng tại Hà Nội, tổng vốn đầu tư 4.000 tỷ",
+      "display_body": "Hòa Phát sắp khởi công 2 toà tháp cao 28 tầng tại Hà Nội, tổng vốn đầu tư 4.000 tỷ",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43261553",
+      "published_at": "2026-12-23T11:25:00+07:00"
+    },
+    {
+      "ticker": "VNZ",
+      "title": "VNZ bảo lãnh hơn 5.9 ngàn tỷ cho GreenNode làm hạ tầng AI, tiếp tục kế hoạch nới room ngoại lên 49%",
+      "display_body": "VNZ bảo lãnh hơn 5.9 ngàn tỷ cho GreenNode làm hạ tầng AI, tiếp tục kế hoạch nới room ngoại lên 49%",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/vnz-bao-lanh-hon-59-ngan-ty-cho-greennode-lam-ha-tang-ai-tiep-tuc-ke-hoach-noi-room-ngoai-len-49-737-1526250.htm",
+      "published_at": "2026-12-22T15:07:04+07:00"
+    },
+    {
+      "ticker": "DIG",
+      "title": "DIG: Chủ tịch một ông lớn bất động sản vừa gom lại 10 triệu cổ phiếu sau quãng liên tục bị bán giải chấp",
+      "display_body": "Chủ tịch một ông lớn bất động sản vừa gom lại 10 triệu cổ phiếu sau quãng liên tục bị bán giải chấp",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43262096",
+      "published_at": "2026-12-23T11:47:00+07:00"
+    },
+    {
+      "ticker": "LSS",
+      "title": "LSS: Con rể Phó Chủ tịch Lasuco đăng ký mua 5 triệu cổ phiếu LSS",
+      "display_body": "Con rể Phó Chủ tịch Lasuco đăng ký mua 5 triệu cổ phiếu LSS",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43261756",
+      "published_at": "2026-12-23T11:30:00+07:00"
+    },
+    {
+      "ticker": "DXG",
+      "title": "Giá về dưới mệnh, ông Lương Trí Thìn muốn mua thêm 20 triệu cổ phiếu DXG",
+      "display_body": "Giá về dưới mệnh, ông Lương Trí Thìn muốn mua thêm 20 triệu cổ phiếu DXG",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/gia-ve-duoi-menh-ong-luong-tri-thin-muon-mua-them-20-trieu-co-phieu-dxg-739-1526576.htm",
+      "published_at": "2026-12-23T11:21:57+07:00"
+    },
+    {
+      "ticker": "HCM",
+      "title": "Theo dấu dòng tiền cá mập 22/12: Tự doanh mạnh tay mua ròng HCM, FRT, MWG, TCB",
+      "display_body": "Theo dấu dòng tiền cá mập 22/12: Tự doanh mạnh tay mua ròng HCM, FRT, MWG, TCB",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/theo-dau-dong-tien-ca-map-2212-tu-doanh-manh-tay-mua-rong-hcm-frt-mwg-tcb-830-1526467.htm",
+      "published_at": "2026-12-22T19:26:08+07:00"
+    }
+  ],
+  "feeds_status": [
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/773/the-gioi/tai-chinh-quoc-te.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/772/the-gioi/chung-khoan-the-gioi.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/759/hang-hoa/vang-va-kim-loai-quy.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/761/kinh-te/vi-mo.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/757/tai-chinh/ngan-hang.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/3358/chung-khoan/etf-va-cac-quy.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/830/chung-khoan/co-phieu.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/737/doanh-nghiep/hoat-dong-kinh-doanh.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/738/doanh-nghiep/co-tuc.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/739/doanh-nghiep/giao-dich-noi-bo.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/tai-chinh-quoc-te.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/vi-mo-dau-tu.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/tai-chinh-ngan-hang.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/thi-truong-chung-khoan.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/doanh-nghiep.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "FireAnt",
+      "url": "https://fireant.vn/bai-viet",
+      "status": "ok",
+      "count": 20
+    }
+  ]
+}

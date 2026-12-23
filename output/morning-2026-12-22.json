@@ -1,0 +1,292 @@
+{
+  "date": "2026-12-22",
+  "display_date": "22/12/2026",
+  "weekday_vi": "Thứ Ba",
+  "generated_at": "2026-12-22T19:20:10+07:00",
+  "window_hours": 24,
+  "total_items": 25,
+  "international": [
+    {
+      "title": "Giá dầu Brent dao động trên mốc 90 USD",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/gia-dau-brent-dao-dong-tren-moc-90-usd-34-1526126.htm",
+      "published_at": "2026-12-22T08:53:58+07:00"
+    },
+    {
+      "title": "Nhu cầu nội địa yếu, vì sao Trung Quốc chưa giảm lãi suất?",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/nhu-cau-noi-dia-yeu-vi-sao-trung-quoc-chua-giam-lai-suat-188261222100409793.chn",
+      "published_at": "2026-12-22T12:00:00+07:00"
+    },
+    {
+      "title": "Vàng thế giới xuống gần đáy 3 tuần",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/vang-the-gioi-xuong-gan-day-3-tuan-759-1526127.htm",
+      "published_at": "2026-12-22T08:57:57+07:00"
+    },
+    {
+      "title": "S&P 500 tăng 4 phiên liên tiếp",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/sp-500-tang-4-phien-lien-tiep-773-1526125.htm",
+      "published_at": "2026-12-22T08:50:37+07:00"
+    },
+    {
+      "title": "Hãng thép lớn thứ hai Nhật Bản thoái sạch vốn khỏi Formosa Hà Tĩnh",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/nong-hang-thep-lon-thu-hai-nhat-ban-thoai-sach-von-khoi-formosa-ha-tinh-739-1526180.htm",
+      "published_at": "2026-12-22T11:48:23+07:00"
+    }
+  ],
+  "macro": [
+    {
+      "title": "Doanh nghiệp cần chủ động phòng ngừa rủi ro tỷ giá và lãi suất",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/doanh-nghiep-can-chu-dong-phong-ngua-rui-ro-ty-gia-va-lai-suat-757-1526267.htm",
+      "published_at": "2026-12-22T16:47:35+07:00"
+    },
+    {
+      "title": "VND có thêm lực đỡ trong 2027, nhưng áp lực tỷ giá chưa hết",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/vnd-co-them-luc-do-trong-2027-nhung-ap-luc-ty-gia-chua-het-757-1526257.htm",
+      "published_at": "2026-12-22T15:33:00+07:00"
+    },
+    {
+      "title": "Lãi suất năm 2027 có còn dư địa để giảm?",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/lai-suat-nam-2027-co-con-du-dia-de-giam-188261222144419545.chn",
+      "published_at": "2026-12-22T14:57:00+07:00"
+    },
+    {
+      "title": "Bộ Tài chính bác đề xuất hoàn thuế cho khách du lịch ngay tại nơi mua sắm",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/bo-tai-chinh-bac-de-xuat-hoan-thue-cho-khach-du-lich-ngay-tai-noi-mua-sam-188261222154628527.chn",
+      "published_at": "2026-12-22T16:38:00+07:00"
+    },
+    {
+      "title": "Tham gia DPPA: Doanh nghiệp cần tính gì ngoài giá điện?",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/tham-gia-dppa-doanh-nghiep-can-tinh-gi-ngoai-gia-dien-188261222135953006.chn",
+      "published_at": "2026-12-22T13:59:00+07:00"
+    }
+  ],
+  "corporate": [
+    {
+      "ticker": "HDB",
+      "title": "HDB: Thúc đẩy chuyển đổi 165 triệu USD trái phiếu thành vốn cổ phần, tăng cường nội lực tài chính",
+      "display_body": "Thúc đẩy chuyển đổi 165 triệu USD trái phiếu thành vốn cổ phần, tăng cường nội lực tài chính",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43253318",
+      "published_at": "2026-12-22T18:28:00+07:00"
+    },
+    {
+      "ticker": "VCB",
+      "title": "Giá cổ phiếu mất gần 40% từ đỉnh tháng 1, Tổng Giám đốc Vietcombank đăng ký mua 'nhỏ lẻ'",
+      "display_body": "Giá cổ phiếu mất gần 40% từ đỉnh tháng 1, Tổng Giám đốc Vietcombank đăng ký mua 'nhỏ lẻ'",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/gia-co-phieu-mat-gan-40-tu-dinh-thang-1-tong-giam-doc-vietcombank-dang-ky-mua-nho-le-739-1526158.htm",
+      "published_at": "2026-12-22T10:30:28+07:00"
+    },
+    {
+      "ticker": "MSB",
+      "title": "Cổ phiếu giao dịch thỏa thuận sôi động, người nhà Thành viên HĐQT MSB đăng ký bán 1.26 triệu cp",
+      "display_body": "Cổ phiếu giao dịch thỏa thuận sôi động, người nhà Thành viên HĐQT MSB đăng ký bán 1.26 triệu cp",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/co-phieu-giao-dich-thoa-thuan-soi-dong-nguoi-nha-thanh-vien-hdqt-msb-dang-ky-ban-126-trieu-cp-739-1525957.htm",
+      "published_at": "2026-12-22T09:10:00+07:00"
+    },
+    {
+      "ticker": "VHM",
+      "title": "Vinhomes ‘hút’ thêm 9.000 tỷ đồng từ kênh trái phiếu",
+      "display_body": "Vinhomes ‘hút’ thêm 9.000 tỷ đồng từ kênh trái phiếu",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/vinhomes-hut-them-9000-ty-dong-tu-kenh-trai-phieu-18826122207581223.chn",
+      "published_at": "2026-12-22T07:58:00+07:00"
+    },
+    {
+      "ticker": "IPA",
+      "title": "IPA góp vốn vào công ty con bằng 60 triệu cp VND",
+      "display_body": "IPA góp vốn vào công ty con bằng 60 triệu cp VND",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/ipa-gop-von-vao-cong-ty-con-bang-60-trieu-cp-vnd-739-1526234.htm",
+      "published_at": "2026-12-22T17:41:01+07:00"
+    },
+    {
+      "ticker": "VNZ",
+      "title": "VNZ bảo lãnh hơn 5.9 ngàn tỷ cho GreenNode làm hạ tầng AI, tiếp tục kế hoạch nới room ngoại lên 49%",
+      "display_body": "VNZ bảo lãnh hơn 5.9 ngàn tỷ cho GreenNode làm hạ tầng AI, tiếp tục kế hoạch nới room ngoại lên 49%",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/vnz-bao-lanh-hon-59-ngan-ty-cho-greennode-lam-ha-tang-ai-tiep-tuc-ke-hoach-noi-room-ngoai-len-49-737-1526250.htm",
+      "published_at": "2026-12-22T15:07:04+07:00"
+    },
+    {
+      "ticker": "PSD",
+      "title": "PSD dự chi hơn 70 tỷ tạm ứng cổ tức 2026",
+      "display_body": "PSD dự chi hơn 70 tỷ tạm ứng cổ tức 2026",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/psd-du-chi-hon-70-ty-tam-ung-co-tuc-2026-738-1526163.htm",
+      "published_at": "2026-12-22T11:30:00+07:00"
+    },
+    {
+      "ticker": "BAB",
+      "title": "Cổ phiếu BacABank (BAB) tăng “bốc đầu” gần 50% giữa lúc lãnh đạo và người thân liên tiếp bán ra",
+      "display_body": "Cổ phiếu BacABank (BAB) tăng “bốc đầu” gần 50% giữa lúc lãnh đạo và người thân liên tiếp bán ra",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/co-phieu-bacabank-bab-tang-boc-dau-gan-50-giua-luc-lanh-dao-va-nguoi-than-lien-tiep-ban-ra-18826122214420967.chn",
+      "published_at": "2026-12-22T14:41:00+07:00"
+    },
+    {
+      "ticker": "SMC",
+      "title": "Chủ tịch SMC nhận chuyển nhượng hơn 22 triệu quyền mua cổ phiếu trong đợt chào bán",
+      "display_body": "Chủ tịch SMC nhận chuyển nhượng hơn 22 triệu quyền mua cổ phiếu trong đợt chào bán",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/chu-tich-smc-nhan-chuyen-nhuong-hon-22-trieu-quyen-mua-co-phieu-trong-dot-chao-ban-188261222075913147.chn",
+      "published_at": "2026-12-22T08:06:00+07:00"
+    },
+    {
+      "ticker": "VTH",
+      "title": "Cổ đông lớn VTH liên tục bán vốn",
+      "display_body": "Cổ đông lớn VTH liên tục bán vốn",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/co-dong-lon-vth-lien-tuc-ban-von-739-1526314.htm",
+      "published_at": "2026-12-22T17:02:49+07:00"
+    },
+    {
+      "ticker": "DIG",
+      "title": "Chủ tịch DIC Corp hoàn tất mua thêm 5 triệu cổ phiếu DIG",
+      "display_body": "Chủ tịch DIC Corp hoàn tất mua thêm 5 triệu cổ phiếu DIG",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43253366",
+      "published_at": "2026-12-22T18:33:00+07:00"
+    },
+    {
+      "ticker": "THD",
+      "title": "THD: Cổ phiếu Thaiholdings tăng dựng đứng gần 81% chỉ sau hơn một tuần",
+      "display_body": "Cổ phiếu Thaiholdings tăng dựng đứng gần 81% chỉ sau hơn một tuần",
+      "source_name": "FireAnt",
+      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43253317",
+      "published_at": "2026-12-22T18:28:00+07:00"
+    },
+    {
+      "ticker": "GMD",
+      "title": "Gemadept chưa giải ngân hơn 900 tỷ mua tàu container",
+      "display_body": "Gemadept chưa giải ngân hơn 900 tỷ mua tàu container",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/gemadept-chua-giai-ngan-hon-900-ty-mua-tau-container-737-1526219.htm",
+      "published_at": "2026-12-22T14:20:58+07:00"
+    },
+    {
+      "ticker": "VLB",
+      "title": "VLB có lịch nộp gần 516 tỷ đồng tiền cấp quyền khai thác đá đến năm 2041",
+      "display_body": "VLB có lịch nộp gần 516 tỷ đồng tiền cấp quyền khai thác đá đến năm 2041",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/vlb-co-lich-nop-gan-516-ty-dong-tien-cap-quyen-khai-thac-da-den-nam-2041-737-1526107.htm",
+      "published_at": "2026-12-21T19:42:11+07:00"
+    },
+    {
+      "ticker": "HPX",
+      "title": "Người nhà một thành viên HĐQT Hải Phát mua thành công 2 triệu cổ phiếu HPX",
+      "display_body": "Người nhà một thành viên HĐQT Hải Phát mua thành công 2 triệu cổ phiếu HPX",
+      "source_name": "CafeF",
+      "source_url": "https://cafef.vn/nguoi-nha-mot-thanh-vien-hdqt-hai-phat-mua-thanh-cong-2-trieu-co-phieu-hpx-188261222144048781.chn",
+      "published_at": "2026-12-22T14:43:00+07:00"
+    }
+  ],
+  "feeds_status": [
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/773/the-gioi/tai-chinh-quoc-te.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/772/the-gioi/chung-khoan-the-gioi.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/759/hang-hoa/vang-va-kim-loai-quy.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/761/kinh-te/vi-mo.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/757/tai-chinh/ngan-hang.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/3358/chung-khoan/etf-va-cac-quy.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/830/chung-khoan/co-phieu.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/737/doanh-nghiep/hoat-dong-kinh-doanh.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/738/doanh-nghiep/co-tuc.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "Vietstock",
+      "url": "https://vietstock.vn/739/doanh-nghiep/giao-dich-noi-bo.rss",
+      "status": "ok",
+      "count": 20
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/tai-chinh-quoc-te.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/vi-mo-dau-tu.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/tai-chinh-ngan-hang.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/thi-truong-chung-khoan.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "CafeF",
+      "url": "https://cafef.vn/doanh-nghiep.rss",
+      "status": "ok",
+      "count": 50
+    },
+    {
+      "source": "FireAnt",
+      "url": "https://fireant.vn/bai-viet",
+      "status": "ok",
+      "count": 20
+    }
+  ]
+}

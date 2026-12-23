@@ -1,0 +1,632 @@
+{
+  "trading_date": "2026-12-21",
+  "prev_trading_date": "2026-12-18",
+  "indices": [
+    {
+      "code": "VNINDEX",
+      "close": 1618.66,
+      "change": -24.67,
+      "pct_change": -1.5
+    },
+    {
+      "code": "VN30",
+      "close": 1709.03,
+      "change": -26.81,
+      "pct_change": -1.54
+    },
+    {
+      "code": "VNMID",
+      "close": 1704.21,
+      "change": -33.23,
+      "pct_change": -1.91
+    },
+    {
+      "code": "VNSML",
+      "close": 1118.4,
+      "change": -19.85,
+      "pct_change": -1.74
+    }
+  ],
+  "hose_liquidity": {
+    "nm_value_bn": 9568.0,
+    "prev_nm_value_bn": 9424.4,
+    "delta_bn": 143.6,
+    "pct_change": 1.52
+  },
+  "foreign": {
+    "net_val_bn": -765.1,
+    "prev_net_val_bn": 107.5,
+    "buy_val_bn": 1585.9,
+    "sell_val_bn": 2351.0,
+    "top_buy": [
+      {
+        "code": "FPT",
+        "net_val_bn": 113.6
+      },
+      {
+        "code": "VNM",
+        "net_val_bn": 100.1
+      },
+      {
+        "code": "SSI",
+        "net_val_bn": 48.4
+      },
+      {
+        "code": "GEX",
+        "net_val_bn": 35.2
+      },
+      {
+        "code": "VHM",
+        "net_val_bn": 34.6
+      }
+    ],
+    "top_sell": [
+      {
+        "code": "VJC",
+        "net_val_bn": -524.8
+      },
+      {
+        "code": "HDB",
+        "net_val_bn": -102.3
+      },
+      {
+        "code": "TCB",
+        "net_val_bn": -100.3
+      },
+      {
+        "code": "VCB",
+        "net_val_bn": -81.6
+      },
+      {
+        "code": "BID",
+        "net_val_bn": -60.8
+      }
+    ]
+  },
+  "index_impact": {
+    "gainers": [
+      {
+        "sector": "Y tế",
+        "score": 0.04,
+        "tickers": [
+          {
+            "code": "TNH",
+            "score": 0.02,
+            "pct_change": 6.93
+          },
+          {
+            "code": "DCL",
+            "score": 0.01,
+            "pct_change": 6.67
+          },
+          {
+            "code": "IMP",
+            "score": 0.01,
+            "pct_change": 1.12
+          }
+        ]
+      },
+      {
+        "sector": "Thực phẩm & Đồ uống",
+        "score": 0.03,
+        "tickers": [
+          {
+            "code": "VNM",
+            "score": 0.74,
+            "pct_change": 3.27
+          },
+          {
+            "code": "MCH",
+            "score": 0.22,
+            "pct_change": 0.71
+          },
+          {
+            "code": "HAG",
+            "score": 0.03,
+            "pct_change": 0.73
+          }
+        ]
+      }
+    ],
+    "losers": [
+      {
+        "sector": "Ngân hàng",
+        "score": -11.67,
+        "tickers": [
+          {
+            "code": "VCB",
+            "score": -2.44,
+            "pct_change": -3.0
+          },
+          {
+            "code": "VPB",
+            "score": -1.77,
+            "pct_change": -4.3
+          },
+          {
+            "code": "TCB",
+            "score": -1.66,
+            "pct_change": -3.71
+          }
+        ]
+      },
+      {
+        "sector": "Bất động sản",
+        "score": -4.97,
+        "tickers": [
+          {
+            "code": "VHM",
+            "score": -3.42,
+            "pct_change": -3.61
+          },
+          {
+            "code": "VRE",
+            "score": -0.41,
+            "pct_change": -3.73
+          },
+          {
+            "code": "BCM",
+            "score": -0.37,
+            "pct_change": -5.4
+          }
+        ]
+      },
+      {
+        "sector": "Dịch vụ bán lẻ",
+        "score": -1.29,
+        "tickers": [
+          {
+            "code": "MWG",
+            "score": -0.62,
+            "pct_change": -2.89
+          },
+          {
+            "code": "DMX",
+            "score": -0.26,
+            "pct_change": -1.36
+          },
+          {
+            "code": "FRT",
+            "score": -0.2,
+            "pct_change": -3.48
+          }
+        ]
+      },
+      {
+        "sector": "Dịch vụ tài chính",
+        "score": -1.23,
+        "tickers": [
+          {
+            "code": "TCX",
+            "score": -0.55,
+            "pct_change": -2.94
+          },
+          {
+            "code": "VCI",
+            "score": -0.14,
+            "pct_change": -3.51
+          },
+          {
+            "code": "VIX",
+            "score": -0.13,
+            "pct_change": -2.13
+          }
+        ]
+      }
+    ]
+  },
+  "liquidity_impact": {
+    "increased": [
+      {
+        "sector": "Ngân hàng",
+        "delta_bn": 336.0,
+        "pct_change": 13.2,
+        "tickers": [
+          {
+            "code": "TCB",
+            "delta_bn": 119.3
+          },
+          {
+            "code": "VPB",
+            "delta_bn": 104.6
+          },
+          {
+            "code": "SHB",
+            "delta_bn": 96.3
+          }
+        ]
+      },
+      {
+        "sector": "Bất động sản",
+        "delta_bn": 299.2,
+        "pct_change": 18.6,
+        "tickers": [
+          {
+            "code": "CII",
+            "delta_bn": 108.9
+          },
+          {
+            "code": "KDH",
+            "delta_bn": 66.2
+          },
+          {
+            "code": "VHM",
+            "delta_bn": 42.1
+          }
+        ]
+      },
+      {
+        "sector": "Dịch vụ tài chính",
+        "delta_bn": 150.4,
+        "pct_change": 14.3,
+        "tickers": [
+          {
+            "code": "SSI",
+            "delta_bn": 64.7
+          },
+          {
+            "code": "VCI",
+            "delta_bn": 40.1
+          },
+          {
+            "code": "HCM",
+            "delta_bn": 34.6
+          }
+        ]
+      },
+      {
+        "sector": "Tài nguyên",
+        "delta_bn": 112.7,
+        "pct_change": 29.1,
+        "tickers": [
+          {
+            "code": "HPG",
+            "delta_bn": 92.4
+          },
+          {
+            "code": "DHC",
+            "delta_bn": 22.0
+          },
+          {
+            "code": "NKG",
+            "delta_bn": 6.4
+          }
+        ]
+      }
+    ],
+    "decreased": [
+      {
+        "sector": "Dầu khí",
+        "delta_bn": -452.7,
+        "pct_change": -69.5,
+        "tickers": [
+          {
+            "code": "BSR",
+            "delta_bn": -332.7
+          },
+          {
+            "code": "PVD",
+            "delta_bn": -68.3
+          },
+          {
+            "code": "PLX",
+            "delta_bn": -50.9
+          }
+        ]
+      },
+      {
+        "sector": "Y tế",
+        "delta_bn": -149.3,
+        "pct_change": -83.0,
+        "tickers": [
+          {
+            "code": "DCL",
+            "delta_bn": -154.9
+          },
+          {
+            "code": "DMC",
+            "delta_bn": -0.1
+          }
+        ]
+      },
+      {
+        "sector": "Công nghệ",
+        "delta_bn": -87.7,
+        "pct_change": -20.7,
+        "tickers": [
+          {
+            "code": "FPT",
+            "delta_bn": -82.5
+          },
+          {
+            "code": "ELC",
+            "delta_bn": -5.5
+          },
+          {
+            "code": "TYA",
+            "delta_bn": -0.8
+          }
+        ]
+      },
+      {
+        "sector": "Hàng hóa và dịch vụ công nghiệp",
+        "delta_bn": -69.4,
+        "pct_change": -10.1,
+        "tickers": [
+          {
+            "code": "PVT",
+            "delta_bn": -73.6
+          },
+          {
+            "code": "GEE",
+            "delta_bn": -41.2
+          },
+          {
+            "code": "GEX",
+            "delta_bn": -27.6
+          }
+        ]
+      }
+    ]
+  },
+  "breakouts": {
+    "total_count": 0,
+    "sectors": []
+  },
+  "new_highs": [
+    {
+      "window": "5Y",
+      "label": "5 năm",
+      "total_count": 1,
+      "tickers": [
+        {
+          "code": "MSB",
+          "pct_change": 0.31,
+          "adj_close": 15.95,
+          "nm_value_bn": 104.7
+        }
+      ]
+    },
+    {
+      "window": "3Y",
+      "label": "3 năm",
+      "total_count": 0,
+      "tickers": []
+    },
+    {
+      "window": "1Y",
+      "label": "1 năm",
+      "total_count": 1,
+      "tickers": [
+        {
+          "code": "KLB",
+          "pct_change": 6.99,
+          "adj_close": 24.5,
+          "nm_value_bn": 38.9
+        }
+      ]
+    },
+    {
+      "window": "3M",
+      "label": "3 tháng",
+      "total_count": 0,
+      "tickers": []
+    }
+  ],
+  "new_lows": [
+    {
+      "window": "5Y",
+      "label": "5 năm",
+      "total_count": 7,
+      "tickers": [
+        {
+          "code": "KDH",
+          "pct_change": -4.23,
+          "adj_close": 12.45,
+          "nm_value_bn": 119.3
+        },
+        {
+          "code": "HDC",
+          "pct_change": -5.88,
+          "adj_close": 9.6,
+          "nm_value_bn": 34.3
+        },
+        {
+          "code": "BCM",
+          "pct_change": -5.4,
+          "adj_close": 29.8,
+          "nm_value_bn": 16.9
+        },
+        {
+          "code": "SCR",
+          "pct_change": -4.39,
+          "adj_close": 3.27,
+          "nm_value_bn": 3.9
+        },
+        {
+          "code": "AGG",
+          "pct_change": -2.93,
+          "adj_close": 7.28,
+          "nm_value_bn": 3.4
+        },
+        {
+          "code": "HAX",
+          "pct_change": -1.56,
+          "adj_close": 7.59,
+          "nm_value_bn": 3.2
+        },
+        {
+          "code": "ASM",
+          "pct_change": -6.25,
+          "adj_close": 3.6,
+          "nm_value_bn": 1.1
+        }
+      ]
+    },
+    {
+      "window": "3Y",
+      "label": "3 năm",
+      "total_count": 19,
+      "tickers": [
+        {
+          "code": "VCB",
+          "pct_change": -3.0,
+          "adj_close": 45.3,
+          "nm_value_bn": 359.1
+        },
+        {
+          "code": "VCI",
+          "pct_change": -3.51,
+          "adj_close": 16.5,
+          "nm_value_bn": 147.0
+        },
+        {
+          "code": "BID",
+          "pct_change": -3.02,
+          "adj_close": 24.1,
+          "nm_value_bn": 115.5
+        },
+        {
+          "code": "PDR",
+          "pct_change": -1.96,
+          "adj_close": 10.0,
+          "nm_value_bn": 78.5
+        },
+        {
+          "code": "DIG",
+          "pct_change": -5.51,
+          "adj_close": 8.41,
+          "nm_value_bn": 67.3
+        },
+        {
+          "code": "NLG",
+          "pct_change": -3.23,
+          "adj_close": 18.0,
+          "nm_value_bn": 59.0
+        },
+        {
+          "code": "PLX",
+          "pct_change": -4.08,
+          "adj_close": 28.2,
+          "nm_value_bn": 43.6
+        },
+        {
+          "code": "DBC",
+          "pct_change": -3.29,
+          "adj_close": 14.7,
+          "nm_value_bn": 37.2
+        }
+      ]
+    },
+    {
+      "window": "1Y",
+      "label": "1 năm",
+      "total_count": 15,
+      "tickers": [
+        {
+          "code": "HPG",
+          "pct_change": -2.27,
+          "adj_close": 19.35,
+          "nm_value_bn": 369.5
+        },
+        {
+          "code": "MSN",
+          "pct_change": -3.82,
+          "adj_close": 63.0,
+          "nm_value_bn": 237.6
+        },
+        {
+          "code": "MBB",
+          "pct_change": -2.25,
+          "adj_close": 17.35,
+          "nm_value_bn": 235.7
+        },
+        {
+          "code": "CII",
+          "pct_change": -5.6,
+          "adj_close": 10.95,
+          "nm_value_bn": 171.8
+        },
+        {
+          "code": "VSC",
+          "pct_change": -6.56,
+          "adj_close": 11.4,
+          "nm_value_bn": 139.5
+        },
+        {
+          "code": "VND",
+          "pct_change": -1.54,
+          "adj_close": 12.8,
+          "nm_value_bn": 113.2
+        },
+        {
+          "code": "DXG",
+          "pct_change": -4.16,
+          "adj_close": 9.21,
+          "nm_value_bn": 109.2
+        },
+        {
+          "code": "BVH",
+          "pct_change": -2.09,
+          "adj_close": 51.6,
+          "nm_value_bn": 33.9
+        }
+      ]
+    },
+    {
+      "window": "3M",
+      "label": "3 tháng",
+      "total_count": 10,
+      "tickers": [
+        {
+          "code": "TCB",
+          "pct_change": -3.71,
+          "adj_close": 19.45,
+          "nm_value_bn": 335.1
+        },
+        {
+          "code": "SSI",
+          "pct_change": -1.1,
+          "adj_close": 17.9,
+          "nm_value_bn": 265.4
+        },
+        {
+          "code": "HDB",
+          "pct_change": -0.25,
+          "adj_close": 20.25,
+          "nm_value_bn": 263.8
+        },
+        {
+          "code": "VPB",
+          "pct_change": -4.3,
+          "adj_close": 18.9,
+          "nm_value_bn": 243.0
+        },
+        {
+          "code": "ACB",
+          "pct_change": -2.78,
+          "adj_close": 19.25,
+          "nm_value_bn": 118.6
+        },
+        {
+          "code": "CTG",
+          "pct_change": -2.37,
+          "adj_close": 28.8,
+          "nm_value_bn": 105.4
+        },
+        {
+          "code": "VRE",
+          "pct_change": -3.73,
+          "adj_close": 21.95,
+          "nm_value_bn": 85.8
+        },
+        {
+          "code": "GMD",
+          "pct_change": -2.66,
+          "adj_close": 47.5,
+          "nm_value_bn": 43.7
+        }
+      ]
+    }
+  ]
+}

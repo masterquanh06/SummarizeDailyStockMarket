@@ -1,15 +1,18 @@
 from __future__ import annotations
 
+import csv
+import gzip
 import json
 import os
 import re
 import time
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import httpx
 import pytest
 
+import src.bot as bot_mod
 from src.bot import (
     build_help_message,
     build_status_message,
@@ -20,15 +23,22 @@ from src.bot import (
 import src.market_chart as market_chart
 from src.market_chart import (
     build_market_chart_analysis,
+    classify_session_phase,
     format_market_commentary,
     render_market_chart_html,
 )
 from src.morning import VN_TZ, build_morning_brief, load_custom_news
+import src.news_url as news_url
 from src.news_url import (
     UrlSafetyError,
     analyze_article,
+    build_price_chart_svg_data,
+    build_snap_caption,
     format_url_analysis_message,
+    load_ticker_cache_context,
     parse_article_html,
+    parse_gemini_interaction_response,
+    render_snap_card_html,
     save_custom_news_item,
     validate_public_url,
 )
@@ -522,3 +532,437 @@ def test_bot_command_parsing_authorization_and_stale_skip(tmp_path: Path):
         eod_state=tmp_path / "e.json",
         custom_news_path=tmp_path / "c.json",
     )
+
+
+def test_market_chart_session_phase_labels_and_eod_priority_after_1445(tmp_path: Path, monkeypatch):
+    # Pure ICT time-bucket checks
+    assert classify_session_phase("10:30", session_mode="live") == "PHIÊN SÁNG"
+    assert classify_session_phase("11:35", session_mode="live") == "KẾT PHIÊN SÁNG"
+    assert classify_session_phase("13:45", session_mode="live") == "PHIÊN CHIỀU"
+    assert classify_session_phase("14:45", session_mode="live") == "KẾT PHIÊN"
+    assert classify_session_phase("15:20", session_mode="live") == "KẾT PHIÊN"
+    assert classify_session_phase("15:20", session_mode="eod") == "KẾT PHIÊN"
+    assert classify_session_phase("invalid", session_mode="live") == "TRONG PHIÊN"
+
+    icb_map = {"ACB": "Ngân hàng"}
+    baseline = {"dates": ["2026-12-22"], "ticker_avg_vol": {"ACB": 1_000_000}, "market_prev_val_bn": 7000.0, "market_avg5_val_bn": 7000.0}
+    stock_metrics = [{"code": "ACB", "pct_change": 1.0, "nm_volume": 1_500_000, "nm_value": 40e9, "weight_val": 40e9, "fg_net_val": 10e9, "fg_net_vol": 400_000, "is_ceiling": False}]
+
+    for hhmm, mode, expected_phase in (
+        ("10:30", "live", "PHIÊN SÁNG"),
+        ("11:35", "live", "KẾT PHIÊN SÁNG"),
+        ("13:45", "live", "PHIÊN CHIỀU"),
+        ("14:45", "live", "KẾT PHIÊN"),
+        ("15:20", "eod", "KẾT PHIÊN"),
+    ):
+        a = build_market_chart_analysis(
+            session_mode=mode,
+            trading_date="2026-12-23",
+            as_of_time_vn=hhmm,
+            vnindex={"close": 1605.59, "change": -14.0, "pct_change": -0.86},
+            vn30={"close": 1700.28, "change": -11.79, "pct_change": -0.69},
+            hose_nm_value_bn=6692.0,
+            breadth={"advances": 88, "ceiling": 1, "declines": 219, "floor": 10, "nochanges": 63},
+            stock_metrics=stock_metrics,
+            icb_map=icb_map,
+            baseline=baseline,
+            foreign_total={"buy_val_bn": 1286.4, "sell_val_bn": 1516.1, "net_val_bn": -229.7},
+        )
+        assert a["session_phase"] == expected_phase
+        commentary = format_market_commentary(a, {"brand_name": "AKIRA PARTNERS"})
+        first_line = commentary.splitlines()[0]
+        assert f"THỊ TRƯỜNG {expected_phase} 23/12/2026 ({hhmm})" in first_line
+        if hhmm >= "13:00":
+            assert "PHIÊN SÁNG" not in first_line
+        if mode == "live" and hhmm == "14:45":
+            assert a["session_label"] == "KẾT PHIÊN (14:45)"
+
+    # Verify /help dropped legacy Treemap wording
+    help_text = build_help_message({"brand_name": "AKIRA PARTNERS"})
+    assert "Treemap khối ngoại" not in help_text
+    assert "Top 8 khối ngoại" in help_text
+
+    # After 14:45 in mode="auto": prioritize VNDirect EOD when complete for today, else fallback SSI labeled KẾT PHIÊN (14:45)
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    (cache_dir / "icb_mapping.json").write_text(json.dumps({"mapping": icb_map}), encoding="utf-8")
+
+    class _DummyCtx:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_a):
+            return False
+
+    monkeypatch.setattr(market_chart, "now_vn", lambda: datetime(2026, 12, 23, 15, 3, tzinfo=VN_TZ))
+    monkeypatch.setattr(market_chart, "today_vn", lambda *_a: "2026-12-23")
+    monkeypatch.setattr(market_chart, "make_client", lambda: _DummyCtx())
+
+    # Subcase A: VNDirect EOD ready (>= 200 stocks + foreigns) -> picks EOD without calling SSI
+    eod_stocks_200 = [
+        {"code": f"S{i:02d}" if i < 100 else f"T{i:02d}", "pctChange": 0.5, "nmVolume": 100_000, "nmValue": 5e9, "close": 20.0, "ceilingPrice": 21.4, "floorPrice": 18.6}
+        for i in range(205)
+    ]
+    eod_stocks_200[0]["code"] = "ACB"
+
+    def fake_vnd_ready(_client, path, params):
+        if path == "/vnmarket_prices":
+            return {
+                "data": [
+                    {"date": "2026-12-23", "code": "VNINDEX", "close": 1605.59, "change": -14.0, "pctChange": -0.86, "nmValue": 6692e9, "time": "15:00:00"},
+                    {"date": "2026-12-23", "code": "VN30", "close": 1700.28, "change": -11.79, "pctChange": -0.69, "nmValue": 3200e9, "time": "15:00:00"},
+                ]
+            }
+        if path == "/stock_prices":
+            return {"data": eod_stocks_200}
+        if path == "/foreigns":
+            if "VNINDEX" in params.get("q", ""):
+                return {"data": [{"buyVal": 1286.4e9, "sellVal": 1516.1e9, "netVal": -229.7e9}]}
+            if "type:STOCK" in params.get("q", ""):
+                return {"data": [{"code": "ACB", "type": "STOCK", "netVal": -50e9, "netVol": -2_000_000}]}
+        return {"data": []}
+
+    monkeypatch.setattr(market_chart, "get_json", fake_vnd_ready)
+    monkeypatch.setattr(
+        market_chart,
+        "make_ssi_client",
+        lambda: (_ for _ in ()).throw(AssertionError("Should not call SSI when VNDirect EOD is ready after 14:45")),
+    )
+    res_eod = market_chart.fetch_live_or_eod_analysis(mode="auto", cache_dir=cache_dir, output_dir=tmp_path)
+    assert res_eod["session_mode"] == "eod"
+    assert res_eod["session_phase"] == "KẾT PHIÊN"
+
+    # Subcase B: VNDirect EOD not published yet for 2026-12-23 -> falls back to SSI live labeled KẾT PHIÊN (14:45)
+    monkeypatch.setattr(market_chart, "get_json", lambda *_a, **_kw: {"data": []})
+    monkeypatch.setattr(market_chart, "make_ssi_client", lambda: _DummyCtx())
+    monkeypatch.setattr(
+        market_chart,
+        "fetch_ssi_midday_raw",
+        lambda _ssi: (
+            {"indexValue": 1605.59, "indexChange": -14.0, "indexChangePercent": -0.86, "allValue": 6692e9, "advances": 88, "declines": 219, "nochanges": 63, "ceiling": 1, "floor": 10, "time": "14:45:00", "tradingDate": "23/12/2026"},
+            {"indexValue": 1700.28, "indexChange": -11.79, "indexChangePercent": -0.69},
+            [{"stockSymbol": "ACB", "tradingDate": "23/12/2026", "priceChangePercent": -1.2, "nmTotalTradedQty": 2_000_000, "nmTotalTradedValue": 50e9, "buyForeignValue": 10e9, "sellForeignValue": 40e9, "buyForeignQtty": 400_000, "sellForeignQtty": 1_600_000, "matchedPrice": 25.0, "ceiling": 26.5}],
+            [],
+        ),
+    )
+    monkeypatch.setattr(
+        market_chart,
+        "build_midday_snapshot",
+        lambda *_a, **_kw: {
+            "as_of_time_vn": "14:45",
+            "vnindex": {"close": 1605.59, "change": -14.0, "pct_change": -0.86},
+            "vn30": {"close": 1700.28, "change": -11.79, "pct_change": -0.69},
+            "hose_nm_value_bn": 6692.0,
+            "breadth": {"advances": 88, "ceiling": 1, "declines": 219, "floor": 10, "nochanges": 63},
+            "foreign": {"buy_val_bn": 10.0, "sell_val_bn": 40.0, "net_val_bn": -30.0},
+        },
+    )
+    monkeypatch.setattr(market_chart, "fetch_intraday_15m_bars", lambda *_a, **_kw: {"bars": [], "vol_vs_prev_same_time_pct": -26.0, "vol_vs_avg5_same_time_pct": -23.2})
+    res_ssi = market_chart.fetch_live_or_eod_analysis(mode="auto", cache_dir=cache_dir, output_dir=tmp_path)
+    assert res_ssi["session_mode"] == "live"
+    assert res_ssi["session_phase"] == "KẾT PHIÊN"
+    assert res_ssi["session_label"] == "KẾT PHIÊN (14:45)"
+    commentary_ssi = format_market_commentary(res_ssi, {"brand_name": "AKIRA PARTNERS"})
+    assert "THỊ TRƯỜNG KẾT PHIÊN 23/12/2026 (14:45)" in commentary_ssi
+    assert "PHIÊN SÁNG" not in commentary_ssi
+
+
+def test_news_url_word_boundary_fomo_gemini_parser_fallback_and_caption_limit(tmp_path: Path, monkeypatch, capsys):
+    brand = json.loads(Path("config/brand.json").read_text(encoding="utf-8"))
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    (cache_dir / "icb_mapping.json").write_text(json.dumps({"mapping": {"HPG": "Tài nguyên"}}), encoding="utf-8")
+
+    # Word-boundary guard: "fomo" must NOT match "omo" into "Vĩ mô trong nước"
+    fomo_article = {
+        "title": "Tâm lý FOMO quay trở lại nhóm midcap sau hai tuần đi ngang",
+        "source_name": "CafeF",
+        "source_url": "https://cafef.vn/fomo-midcap.chn",
+        "published_at": "2026-12-23T09:00:00+07:00",
+        "lead": "Nhiều nhà đầu tư cá nhân FOMO mua đuổi trong phiên sáng.",
+        "paragraphs": ["Tâm lý FOMO khiến thanh khoản biến động nhanh trong ngắn hạn."],
+        "body_text": "Tâm lý FOMO khiến thanh khoản biến động nhanh trong ngắn hạn.",
+        "key_facts": [],
+    }
+    res_fomo = analyze_article(fomo_article, cache_dir=cache_dir, use_llm=False)
+    assert res_fomo["category"] == "Tin thị trường chung"
+    assert "Trung tính / Thông tin nền" not in res_fomo["stance"]
+
+    # Real standalone "OMO" DOES classify as Vĩ mô trong nước
+    omo_article = {
+        **fomo_article,
+        "title": "NHNN hút ròng 12.000 tỷ đồng qua kênh OMO phiên đầu tuần",
+        "lead": "Kênh OMO ghi nhận khối lượng đáo hạn lớn trong tuần.",
+        "key_facts": ["NHNN hút ròng 12.000 tỷ đồng qua kênh OMO phiên đầu tuần."],
+    }
+    res_omo = analyze_article(omo_article, cache_dir=cache_dir, use_llm=False)
+    assert res_omo["category"] == "Vĩ mô trong nước"
+
+    # Gemini Interactions v1 `steps` parser (plain JSON + markdown fenced JSON + invalid)
+    valid_payload = {
+        "id": "int_1",
+        "steps": [
+            {"type": "thought", "summary": "thinking"},
+            {
+                "type": "model_output",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": json.dumps(
+                            {
+                                "headline_tag": "Hút ròng thanh khoản",
+                                "key_points": ["NHNN hút ròng 12.000 tỷ đồng qua kênh OMO."],
+                                "market_impact": ["Nhóm ngân hàng và chứng khoán nhạy cảm với lãi suất liên ngân hàng."],
+                                "watch_next": ["Theo dõi lãi suất qua đêm và lượng OMO đáo hạn các phiên tới."],
+                            },
+                            ensure_ascii=False,
+                        ),
+                    }
+                ],
+            },
+        ],
+    }
+    parsed = parse_gemini_interaction_response(valid_payload)
+    assert parsed is not None
+    assert parsed["headline_tag"] == "Hút ròng thanh khoản"
+    assert len(parsed["key_points"]) == 1
+
+    fenced_payload = {
+        "steps": [
+            {
+                "type": "model_output",
+                "content": [{"type": "text", "text": "```json\n" + valid_payload["steps"][1]["content"][0]["text"] + "\n```"}],
+            }
+        ]
+    }
+    assert parse_gemini_interaction_response(fenced_payload) is not None
+    assert parse_gemini_interaction_response({"steps": [{"type": "model_output", "content": [{"type": "text", "text": "not json"}]}]}) is None
+
+    # Mock Gemini HTTP 200 success
+    def ok_handler(req: httpx.Request) -> httpx.Response:
+        assert req.headers.get("x-goog-api-key") == "SECRET_KEY_12345"
+        assert "SECRET_KEY_12345" not in str(req.url)
+        return httpx.Response(200, json=valid_payload)
+
+    with httpx.Client(transport=httpx.MockTransport(ok_handler)) as mock_client:
+        res_llm = analyze_article(
+            omo_article,
+            cache_dir=cache_dir,
+            use_llm=True,
+            gemini_api_key="SECRET_KEY_12345",
+            gemini_client=mock_client,
+        )
+    assert res_llm["analysis_mode"] == "gemini"
+    assert res_llm["fallback_notice"] is None
+    assert res_llm["structured_analysis"]["headline_tag"] == "Hút ròng thanh khoản"
+
+    # Mock Gemini HTTP 500 -> redacts API key in stderr log and falls back cleanly without polluting HTML card
+    def err_handler(_req: httpx.Request) -> httpx.Response:
+        return httpx.Response(500, text="Internal error echoing SECRET_KEY_99999 in trace")
+
+    with httpx.Client(transport=httpx.MockTransport(err_handler)) as mock_err_client:
+        res_err = analyze_article(
+            omo_article,
+            cache_dir=cache_dir,
+            use_llm=True,
+            gemini_api_key="SECRET_KEY_99999",
+            gemini_client=mock_err_client,
+        )
+    err_logs = capsys.readouterr().err
+    assert "HTTP 500" in err_logs
+    assert "SECRET_KEY_99999" not in err_logs
+    assert "[REDACTED]" in err_logs
+    assert res_err["analysis_mode"] == "fallback"
+    assert res_err["fallback_reason"] == "http_500"
+    assert res_err["fallback_notice"] and "tạm gián đoạn" in res_err["fallback_notice"]
+
+    # Missing GEMINI_API_KEY -> notice goes to caption ONLY, never to snap_card.html
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    res_nokey = analyze_article(omo_article, cache_dir=cache_dir, use_llm=True, gemini_api_key="")
+    assert res_nokey["analysis_mode"] == "fallback"
+    assert res_nokey["fallback_reason"] == "missing_key"
+    assert "chưa cấu hình GEMINI_API_KEY" in (res_nokey["fallback_notice"] or "")
+
+    html_nokey = render_snap_card_html(res_nokey, brand)
+    assert "GEMINI_API_KEY" not in html_nokey
+    assert "Chế độ tóm tắt nhanh" not in html_nokey
+    assert "Trung tính / Thông tin nền" not in html_nokey
+    assert "Số liệu cốt lõi từ bài" in html_nokey
+    assert "<polyline" not in html_nokey
+
+    cap_nokey = build_snap_caption(res_nokey, brand)
+    assert "chưa cấu hình GEMINI_API_KEY" in cap_nokey
+    assert len(cap_nokey) <= 900
+
+    # Extremely long title + URL must ALWAYS be clamped to <= 900 chars
+    huge_analysis = {
+        **res_nokey,
+        "title": "Tiêu đề siêu dài " * 80,
+        "source_url": "https://cafef.vn/" + ("a" * 500) + ".chn",
+    }
+    huge_cap = build_snap_caption(huge_analysis, brand)
+    assert len(huge_cap) <= 900
+
+
+def test_news_url_60_session_svg_chart_ma20_guards_and_snap_card_hygiene(tmp_path: Path):
+    brand = json.loads(Path("config/brand.json").read_text(encoding="utf-8"))
+    cache_dir = tmp_path / "cache"
+    prices_dir = cache_dir / "prices"
+    prices_dir.mkdir(parents=True)
+    (cache_dir / "icb_mapping.json").write_text(
+        json.dumps({"mapping": {"AAA": "Hóa chất", "BBB": "Thép", "HPG": "Tài nguyên"}}),
+        encoding="utf-8",
+    )
+
+    def _write_month(filename: str, rows: list[dict[str, object]]) -> None:
+        with gzip.open(prices_dir / filename, "wt", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=["date", "code", "basic_price", "close", "ad_close", "nm_volume", "nm_value", "pct_change"])
+            w.writeheader()
+            w.writerows(rows)
+
+    # AAA: only 3 sessions (< 5 -> chart hidden)
+    # BBB: 12 sessions with out-of-order + duplicate date (5..19 -> price line rendered, MA20 skipped cleanly)
+    # HPG: 70 sessions across 4 months (>= 60 -> slices 60 sessions + MA20 + 3M high/low)
+    base_d = date(2026, 9, 1)
+    by_month: dict[str, list[dict[str, object]]] = {}
+    hpg_days = [base_d + timedelta(days=i) for i in range(110) if (base_d + timedelta(days=i)).weekday() < 5][:70]
+    for idx, d in enumerate(hpg_days):
+        px = round(24.0 + idx * 0.08 + (0.4 if idx % 5 == 0 else -0.1), 2)
+        ym = d.strftime("%Y-%m")
+        by_month.setdefault(ym, []).append(
+            {
+                "date": d.isoformat(),
+                "code": "HPG",
+                "basic_price": px,
+                "close": px,
+                "ad_close": px,
+                "nm_volume": 10_000_000 + idx * 50_000,
+                "nm_value": px * 1000 * 10_000_000,
+                "pct_change": 1.25 if idx == len(hpg_days) - 1 else 0.2,
+            }
+        )
+
+    # Add BBB (12 sessions, reversed order + duplicate date) & AAA (3 sessions) into latest month
+    latest_ym = sorted(by_month.keys())[-1]
+    for idx, d in enumerate(reversed(hpg_days[-12:])):
+        px = round(15.0 + (11 - idx) * 0.15, 2)
+        row = {"date": d.isoformat(), "code": "BBB", "basic_price": px, "close": px, "ad_close": px, "nm_volume": 500_000, "nm_value": 8e9, "pct_change": 0.5}
+        by_month[latest_ym].append(row)
+        if idx == 0:
+            by_month[latest_ym].append(row)  # duplicate date must deduplicate
+    for idx, d in enumerate(hpg_days[-3:]):
+        by_month[latest_ym].append(
+            {"date": d.isoformat(), "code": "AAA", "basic_price": 8.0, "close": 8.0 + idx * 0.1, "ad_close": 8.0 + idx * 0.1, "nm_volume": 200_000, "nm_value": 2e9, "pct_change": 0.5}
+        )
+
+    for ym, rows in by_month.items():
+        _write_month(f"{ym}.csv.gz", rows)
+
+    ctxs = {c["code"]: c for c in load_ticker_cache_context(["AAA", "BBB", "HPG"], cache_dir=cache_dir)}
+
+    # < 5 sessions -> hide chart
+    assert build_price_chart_svg_data(ctxs["AAA"]) is None
+
+    # 5..19 sessions -> sorted ascending, deduped to 12, renders price polyline without MA20
+    bbb_chart = build_price_chart_svg_data(ctxs["BBB"])
+    assert bbb_chart is not None
+    assert bbb_chart["session_count"] == 12
+    assert bbb_chart["ma20"] is None
+    assert bbb_chart["has_ma20"] is False
+    assert bbb_chart["price_points"]
+    bbb_article = {
+        "title": "BBB công bố kế hoạch mở rộng dây chuyền sản xuất 500 tỷ đồng",
+        "source_name": "Vietstock",
+        "source_url": "https://vietstock.vn/bbb.htm",
+        "published_at": "2026-12-23T08:00:00+07:00",
+        "lead": "BBB đầu tư 500 tỷ đồng mở rộng công suất.",
+        "paragraphs": ["BBB dự kiến giải ngân 500 tỷ đồng trong năm 2027."],
+        "body_text": "BBB dự kiến giải ngân 500 tỷ đồng trong năm 2027.",
+        "key_facts": ["BBB đầu tư 500 tỷ đồng mở rộng công suất."],
+    }
+    bbb_analysis = analyze_article(bbb_article, cache_dir=cache_dir, use_llm=False)
+    bbb_html = render_snap_card_html(bbb_analysis, brand)
+    assert "Chưa đủ 20 phiên" in bbb_html
+    assert 'stroke-dasharray="5 4"' not in bbb_html
+    assert "<polyline" in bbb_html
+
+    # 70 sessions -> 60 plotted points + valid MA20 + 3M range + HTML hygiene & XSS escape
+    hpg_chart = build_price_chart_svg_data(ctxs["HPG"])
+    assert hpg_chart is not None
+    assert hpg_chart["session_count"] == 60
+    assert hpg_chart["has_ma20"] is True
+    assert hpg_chart["ma20"] is not None
+    assert "Diễn biến 60 phiên · chốt " in hpg_chart["chart_title"]
+
+    xss_article = {
+        "title": 'HPG: Lãi tăng 25% đạt 12.000 tỷ <script>alert("x")</script>',
+        "source_name": "CafeF",
+        "source_url": "https://cafef.vn/hpg-test.chn",
+        "published_at": "2026-12-23T08:30:00+07:00",
+        "lead": "Hòa Phát (HPG) ghi nhận lợi nhuận 12.000 tỷ đồng.",
+        "paragraphs": ["Lợi nhuận sau thuế đạt 12.000 tỷ đồng, tăng 25%."],
+        "body_text": "Lợi nhuận sau thuế đạt 12.000 tỷ đồng, tăng 25%.",
+        "key_facts": ["Hòa Phát (HPG) ghi nhận lợi nhuận 12.000 tỷ đồng, tăng 25%."],
+    }
+    hpg_analysis = analyze_article(xss_article, cache_dir=cache_dir, use_llm=False)
+    hpg_html = render_snap_card_html(hpg_analysis, brand)
+    assert "<script>" not in hpg_html
+    assert "&lt;script&gt;" in hpg_html
+    assert "/*" not in hpg_html
+    assert "<!--" not in hpg_html
+    assert "GEMINI_API_KEY" not in hpg_html
+    assert "Trung tính / Thông tin nền" not in hpg_html
+    assert 'stroke-dasharray="5 4"' in hpg_html
+    assert "Diễn biến 60 phiên · chốt " in hpg_html
+
+
+def test_bot_snap_uses_llm_and_tempdir_while_news_and_addnews_skip_llm(tmp_path: Path, monkeypatch):
+    llm_flags: list[tuple[str, bool]] = []
+    sent_texts: list[str] = []
+    sent_photos: list[tuple[Path, str]] = []
+    captured_card_paths: list[Path] = []
+
+    fake_article = {
+        "title": "Giá vàng thế giới tăng 2% lên 3.650 USD/oz",
+        "source_name": "CafeF",
+        "source_url": "https://cafef.vn/gia-vang-the-gioi.chn",
+        "published_at": "2026-12-23T08:00:00+07:00",
+        "lead": "Giá vàng thế giới tăng 2% lên 3.650 USD/oz.",
+        "paragraphs": ["Giá vàng tăng 2% trong phiên Mỹ."],
+        "body_text": "Giá vàng tăng 2% trong phiên Mỹ.",
+        "key_facts": ["Giá vàng thế giới tăng 2% lên 3.650 USD/oz."],
+    }
+
+    monkeypatch.setattr(bot_mod, "fetch_article", lambda _url: fake_article)
+
+    def spy_analyze(article, *, use_llm=False, **_kw):
+        llm_flags.append((article["source_url"], bool(use_llm)))
+        return analyze_article(article, use_llm=False)
+
+    def fake_render_png(_analysis, _brand, out_png: Path):
+        out_png.write_bytes(b"\x89PNG\r\n\x1a\n")
+        captured_card_paths.append(out_png)
+        return out_png
+
+    monkeypatch.setattr(bot_mod, "analyze_article", spy_analyze)
+    monkeypatch.setattr(bot_mod, "render_snap_card_png", fake_render_png)
+    monkeypatch.setattr(bot_mod, "save_custom_news_item", lambda _a: tmp_path / "custom.json")
+
+    assert handle_command("news", "https://cafef.vn/gia-vang-the-gioi.chn", send_text_fn=sent_texts.append) == "sent_news"
+    assert handle_command("addnews", "https://cafef.vn/gia-vang-the-gioi.chn", send_text_fn=sent_texts.append) == "sent_addnews"
+    assert (
+        handle_command(
+            "snap",
+            "https://cafef.vn/gia-vang-the-gioi.chn",
+            send_text_fn=sent_texts.append,
+            send_photo_fn=lambda p, c: sent_photos.append((p, c)),
+        )
+        == "sent_snap"
+    )
+
+    assert [flag for _, flag in llm_flags] == [False, False, True]
+    assert len(sent_photos) == 1
+    assert len(sent_photos[0][1]) <= 900
+    # Temp directory containing rendered card PNG must be cleaned up automatically after send_photo_fn returns
+    assert len(captured_card_paths) == 1
+    assert not captured_card_paths[0].exists()

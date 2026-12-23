@@ -2,7 +2,7 @@
   "date": "2026-12-21",
   "display_date": "21/12/2026",
   "weekday_vi": "Thứ Hai",
-  "generated_at": "2026-12-21T17:49:57+07:00",
+  "generated_at": "2026-12-21T18:38:28+07:00",
   "window_hours": 72,
   "total_items": 20,
   "international": [
@@ -70,6 +70,14 @@
     }
   ],
   "corporate": [
+    {
+      "ticker": "GEE",
+      "title": "Có tên mới, GEE sắp chi hơn 320 tỷ đồng tạm ứng cổ tức đợt 3/2026",
+      "display_body": "Có tên mới, GEE sắp chi hơn 320 tỷ đồng tạm ứng cổ tức đợt 3/2026",
+      "source_name": "Vietstock",
+      "source_url": "http://vietstock.vn/2026/12/co-ten-moi-gee-sap-chi-hon-320-ty-dong-tam-ung-co-tuc-dot-32026-738-1525928.htm",
+      "published_at": "2026-12-21T18:01:45+07:00"
+    },
     {
       "ticker": "SBM",
       "title": "Chi hơn 135 tỷ qua 3 đợt, SBM sắp hoàn thành kế hoạch cổ tức 2026",
@@ -141,14 +149,6 @@
       "source_name": "CafeF",
       "source_url": "https://cafef.vn/lai-lon-vinapharm-dvn-chot-co-tuc-10-he-lo-thu-lao-cua-tong-giam-doc-188261219081820394.chn",
       "published_at": "2026-12-19T08:18:00+07:00"
-    },
-    {
-      "ticker": "ACB",
-      "title": "Năng lực thu xếp và quản lý khoản vay quốc tế của CUB qua thương vụ 500 triệu USD",
-      "display_body": "Năng lực thu xếp và quản lý khoản vay quốc tế của CUB qua thương vụ 500 triệu USD",
-      "source_name": "FireAnt",
-      "source_url": "https://fireant.vn/bai-viet/tin-tuc/43234602",
-      "published_at": "2026-12-21T16:48:00+07:00"
     }
   ],
   "feeds_status": [
